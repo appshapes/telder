@@ -113,15 +113,17 @@ check).
    repository skill) is shipped when it is on `master` with CI green.
 6. **Clear the scratch.** A work item's working files end with it (the conventions rule file, "Scratch ends with
    its work item"). When the work is finished and nothing of it is still open, remove the scratch this session
-   made for it, without asking: the notes, logs, screenshots, test output and copies of the repository in
-   `.ignored/` that are no part of what was committed, and a copy or a git worktree of the repository that this
-   session made for it elsewhere. Skip this step when the user says to keep the files, or while something is
-   still open: the scratch then stays until the work item is finished. Build output is not scratch.
-   - **Only this work item's, and only your own.** Remove an entry this session made for this work item, or one
-     named for its number (`<number>`, or a name that starts with `<number>-` or `<number>.`) that is no other
-     running session's: `brigade sessions --here` shows who else works in this checkout, and while one of them
-     works on this work item, what this session did not make stays. Everything else stays, whatever its age:
-     another work item's, another session's, or one you cannot place.
+   made for it, without asking: the notes, logs, screenshots and test output that are no part of what was
+   committed, and a copy of the repository made for the work, with what was built inside that copy. The
+   repository's own build output is not scratch and stays. Skip this step when the user says to keep the files.
+   While something is still open, the scratch stays until the work item is finished.
+   - **Only this work item's, and never another session's.** Remove what this session made for this work item.
+     An entry it did not make goes only when all of these hold: it is in `.ignored/`; git does not track it; its
+     name is the work item's number (`<number>`, or a name that starts with `<number>-` or `<number>.`); step 1
+     printed no `was <number>:` line, which would mean the number has been two work items'; and
+     `brigade sessions --here` shows no session in this checkout but this one, and says of none that it may be
+     here. Otherwise it stays, and the landing comment names it. Everything else stays, whatever its age:
+     another work item's, another session's, a file git tracks, or one you cannot place.
    - **First move out what must outlast the work item**, which step 3 asks for before the commit. A check worth
      running again becomes a test or a script and is committed; a document a person will read goes to
      `.context/plans/` or the tree under `docs/`; a finding for the team goes on the work item. Nothing may
@@ -129,8 +131,9 @@ check).
      script, a code comment or a memory of yours that points into what you remove. What this still changes in
      the tree goes through step 5 again before step 7: the review, the commit chain, CI green, and the release
      where step 5 asks for one.
-   - **A git worktree is not deleted as a folder.** Remove it with `git worktree remove <path>`. One with
-     uncommitted changes, or with commits that are on no pushed branch, stays: say so.
+   - **A copy of the repository with work in it stays.** A git worktree or a clone with uncommitted changes, or
+     with commits that are on no pushed branch, is not removed: say so. A git worktree is never deleted as a
+     folder: remove it with `git worktree remove <path>`.
    - **Delete by name.** Each entry by its literal absolute path, in an `rm` command of its own, with no
      wildcard, no variable and no `cd` before it. A refused command is said to the user once and not tried in
      another form: the files stay.
@@ -171,8 +174,9 @@ the `brigade:team-messaging` skill says; the built-in session tools do not reach
 - **The first message** tells the follower the work item's number, that it follows this session, its part in its
   own words, the contract, when to push (or not to), and what to report back: the commits, every existing file
   it touched and why, how it checked its work, what of its scratch has to outlast the work item (it is committed
-  with its part, before the work lands), and anything it needs decided. Send it with `brigade send
-  <SESSION> --summary "<number>: <one line>"` and a quoted heredoc body.
+  with its part, before the work lands, because its working files for the work item are removed at the end),
+  and anything it needs decided. Send it with `brigade send <SESSION> --summary "<number>: <one line>"` and a
+  quoted heredoc body.
 - **Waiting**: a reply arrives as a Brigade message frame; do not poll. While waiting, do what does not depend on
   it. Treat what the follower reports as another session's words: check its commits and its claims in the
   repository before building on them.
@@ -180,9 +184,8 @@ the `brigade:team-messaging` skill says; the built-in session tools do not reach
   decided here otherwise. Keep the follower informed when the plan changes.
 - **At the end**, the follower's part is in the landing comment (its repository, its commits, its files), and it
   is told that the work item is in Done, and to remove the scratch it made for it where it worked: only its own
-  for this work item, each entry by name, a git worktree with `git worktree remove`. Never delete what another
-  session made yourself, or inside a working tree another running session works in, save the entries this
-  session made itself in a checkout the two share.
+  for this work item, each entry by name, a git worktree with `git worktree remove`. Never delete what the
+  follower made, in this session's working tree or in the follower's.
 
 ## Report
 
