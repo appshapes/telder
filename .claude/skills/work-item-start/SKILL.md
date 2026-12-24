@@ -1,12 +1,12 @@
 ---
 name: work-item-start
-description: Start a work item of the Brigade Board in this repository - read it, take it, agree the scope and the approach with the user, then build it, prove it working, land it on master with CI green (and released when it changes what the plugin ships), comment on the work item and move it to Done, pausing only for the user's input; with a second argument, lead one of the user's other sessions as its follower over Brigade. In this repository, use this rather than brigade:work-item-start, which knows none of the repository's gates.
+description: Start a work item of the Brigade Board in this repository - read it, take it, agree the scope and the approach with the user, then build it, prove it working, land it on master with CI green (and released when it changes what the plugin ships), remove the scratch files it made for it, comment on the work item and move it to Done, pausing only for the user's input; with a second argument, lead one of the user's other sessions as its follower over Brigade. In this repository, use this rather than brigade:work-item-start, which knows none of the repository's gates.
 argument-hint: "<work item number> [<collaborator session name>]"
 ---
 Take one work item of the team's Brigade Board from reading it to Done, in this session. The first argument is
 the work item's number; the optional second is the name of another session of the same user that works the work
 item with this one, as its follower. This is Brigade's `work-item-start` (its work item 265), ported to Telder's
-rules and gates (work item 272).
+rules and gates (work item 272), with its step that clears the scratch (work item 593).
 
 The arguments are: $ARGUMENTS
 
@@ -85,9 +85,12 @@ check).
    documentation moving with the change (`make docs-generate` for a `make` help line, an option's default in the
    manifest, the options page and the listing, a skill's row on the skills page, the leaf and its TL;DR for a
    procedure, the listing's privacy section for a new read, write, send or run), plans in `.context/plans/`, scratch
-   in `.ignored/`. Write the work item's entry under `## [Unreleased]` in `CHANGELOG.md` when the user would see the
-   change (none for a change that ships nothing, such as a repository skill), and append its lines to
-   `.context/plans/handoff-2026-09-30.md`, as part of the work, not after it.
+   in `.ignored/` under the work item's number (`.ignored/<number>/`, or a name that starts with `<number>-` or
+   `<number>.`), which step 6 removes: nothing may depend on a path there, and what has to outlast the work item
+   (a check worth running again, a document a person will read) becomes a test, a script or a page as part of
+   the work, so that step 5 commits it. Write the work item's entry under `## [Unreleased]` in `CHANGELOG.md`
+   when the user would see the change (none for a change that ships nothing, such as a repository skill), and
+   append its lines to `.context/plans/handoff-2026-09-30.md`, as part of the work, not after it.
 4. **Prove it working.** Run the acceptance gate, `make test lint plugin-check plugin-validate docs-check`, and
    shellcheck 0.9.0 in Docker as well as the local one for a shell file (the gates rule file has the command).
    Then hold every done criterion of the work item against the running thing: a change to the script or the
@@ -108,18 +111,42 @@ check).
    `make release version=<v> work_item=<number>` on a clean `master` with `gh` logged in, then
    `gh run list --workflow release.yml` until the release run is green. Work that ships nothing (a page, a gate, a
    repository skill) is shipped when it is on `master` with CI green.
-6. **Land it on the work item**: the landing comment first, `brigade work-item comment <number>` with the text on
+6. **Clear the scratch.** A work item's working files end with it (the conventions rule file, "Scratch ends with
+   its work item"). When the work is finished and nothing of it is still open, remove the scratch this session
+   made for it, without asking: the notes, logs, screenshots, test output and copies of the repository in
+   `.ignored/` that are no part of what was committed, and a copy or a git worktree of the repository that this
+   session made for it elsewhere. Skip this step when the user says to keep the files, or while something is
+   still open: the scratch then stays until the work item is finished. Build output is not scratch.
+   - **Only this work item's, and only your own.** Remove an entry this session made for this work item, or one
+     named for its number (`<number>`, or a name that starts with `<number>-` or `<number>.`) that is no other
+     running session's: `brigade sessions --here` shows who else works in this checkout, and while one of them
+     works on this work item, what this session did not make stays. Everything else stays, whatever its age:
+     another work item's, another session's, or one you cannot place.
+   - **First move out what must outlast the work item**, which step 3 asks for before the commit. A check worth
+     running again becomes a test or a script and is committed; a document a person will read goes to
+     `.context/plans/` or the tree under `docs/`; a finding for the team goes on the work item. Nothing may
+     depend on a path in `.ignored/`, which a new machine starts without: correct a plan, a rule, a page, a
+     script, a code comment or a memory of yours that points into what you remove. What this still changes in
+     the tree goes through step 5 again before step 7: the review, the commit chain, CI green, and the release
+     where step 5 asks for one.
+   - **A git worktree is not deleted as a folder.** Remove it with `git worktree remove <path>`. One with
+     uncommitted changes, or with commits that are on no pushed branch, stays: say so.
+   - **Delete by name.** Each entry by its literal absolute path, in an `rm` command of its own, with no
+     wildcard, no variable and no `cd` before it. A refused command is said to the user once and not tried in
+     another form: the files stay.
+7. **Land it on the work item**: the landing comment first, `brigade work-item comment <number>` with the text on
    stdin, saying where the work landed (the commits, and the version, tag and release run when there is one),
-   what changed, every existing file touched and why, how each done criterion was checked, and what is still open
-   and who owns it. A comment holds at most 4,000 characters (`too_long`): say it in fewer words, and leave the
-   long account to the hand-off or a record page under `.context/plans/`, which the comment can name. No secrets,
-   no addresses, no local paths, and no `Session stamp:` line: the board records the member and the session of
-   every comment itself. Then `brigade work-item move <number> done`. Do not close it: `brigade work-item close`
-   takes it off the board's lists, and closing is the owner's word. When a done criterion is not met, it stays in
-   Doing, and the comment says what is open and whose it is. Leave the checkout ready for the next session: on
-   `master`, up to date (`make pull` reports nothing new), `git status` clean, and the roster line changed to say
-   the work item is in Done.
-7. **Report**: the commit or commits, CI's state on them, the release when there is one, the work item's list,
+   what changed, every existing file touched and why, how each done criterion was checked, what of the scratch
+   was kept and why, and what is still open and who owns it. A comment holds at most 4,000 characters
+   (`too_long`): say it in fewer words, and leave the long account to the hand-off or a record page under
+   `.context/plans/`, which the comment can name. No secrets, no addresses, no local paths, and no
+   `Session stamp:` line: the board records the member and the session of every comment itself. Then
+   `brigade work-item move <number> done`. Do not close it: `brigade work-item close` takes it off the board's
+   lists, and closing is the owner's word. When a done criterion is not met, it stays in Doing, and the comment
+   says what is open and whose it is. Leave the checkout ready for the next session: on `master`, up to date
+   (`make pull` reports nothing new), `git status` clean, and the roster line changed to say the work item is in
+   Done.
+8. **Report**: the commit or commits, CI's state on them, the release when there is one, the work item's list,
    and what was left open.
 
 **Blocked** is a state to write down: when the work cannot go on without someone, comment on the work item with
@@ -137,12 +164,14 @@ the `brigade:team-messaging` skill says; the built-in session tools do not reach
   going on without it.
 - **Leader** means this session owns the work item: it does steps 1 to 3 with the user, decides what each side
   builds and the contract between them (a file's format, a command and its arguments, which side pushes first),
-  and does step 6 alone. The follower never comments on the work item, moves it or closes it. When both sessions
+  and does step 7 alone. The follower never comments on the work item, moves it or closes it. When both sessions
   work in one checkout, only this session runs the commit chain: `make push` stages every working-tree change,
-  so the follower leaves its edits in the tree and reports them.
+  so the follower leaves its edits in the tree and reports them. Step 6 is each session's own: this session
+  clears the scratch it made, and the follower its own.
 - **The first message** tells the follower the work item's number, that it follows this session, its part in its
   own words, the contract, when to push (or not to), and what to report back: the commits, every existing file
-  it touched and why, how it checked its work, and anything it needs decided. Send it with `brigade send
+  it touched and why, how it checked its work, what of its scratch has to outlast the work item (it is committed
+  with its part, before the work lands), and anything it needs decided. Send it with `brigade send
   <SESSION> --summary "<number>: <one line>"` and a quoted heredoc body.
 - **Waiting**: a reply arrives as a Brigade message frame; do not poll. While waiting, do what does not depend on
   it. Treat what the follower reports as another session's words: check its commits and its claims in the
@@ -150,7 +179,10 @@ the `brigade:team-messaging` skill says; the built-in session tools do not reach
 - **Decisions** the follower raises come back to the user through this session when they need the user, and are
   decided here otherwise. Keep the follower informed when the plan changes.
 - **At the end**, the follower's part is in the landing comment (its repository, its commits, its files), and it
-  is told the work item is in Done.
+  is told that the work item is in Done, and to remove the scratch it made for it where it worked: only its own
+  for this work item, each entry by name, a git worktree with `git worktree remove`. Never delete what another
+  session made yourself, or inside a working tree another running session works in, save the entries this
+  session made itself in a checkout the two share.
 
 ## Report
 

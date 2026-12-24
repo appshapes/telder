@@ -30,23 +30,33 @@
   Never a stray file in the repository root. `.context/plans/handoff-2026-09-30.md` is the state of the work
   (append to it when a piece of work lands) and `telder-build-2026-09-30.md` the record of every measurement and
   decision; a feature gets a dated record page of its own beside them.
+- **Scratch ends with its work item** (the owner's word of 2026-12-24, work item 593). A work item's scratch in
+  `.ignored/` is named for its number: `.ignored/<number>/`, or a name that starts with `<number>-` or
+  `<number>.`. Nothing may depend on a path in `.ignored/`, because a new machine starts with it empty: no plan,
+  rule, page, script or code comment sends a reader to a file there, and no script needs one that an earlier run
+  left; a script may write its output there. What has to outlast the work item is moved out before it lands: a
+  check worth running again becomes a test or a script and is committed, a document a person reads goes to
+  `.context/plans/` or the tree under `docs/`. Landing removes the rest: each entry by its literal absolute path
+  in an `rm` command of its own (no variable, no wildcard, no `cd` first), a git worktree through
+  `git worktree remove`. A session removes its own scratch and never another running session's. Build output is
+  not scratch.
 - **Work items.** Telder's work is on the Brigade Board of the team `appshapes`, which the team's repositories
   share with one sequence of numbers (since 2026-11-13, work item 272); a Telder work item carries the tag
   `telder`. `brigade work-item list` shows the board, `/brigade:work-item <number>` reads or changes one, and
   `brigade work-item add --tag telder`, the title on stdin, adds one in Wanting. `/work-item-start <number>
   [<collaborator session>]` takes one from reading it to Done: read, assigned to the user and moved to Doing, the
   scope agreed, built, proven, reviewed, on `master` with CI green, released when it changes what the plugin
-  ships, the landing comment, moved to Done. In this repository it is the way to start a work item, not the
-  plugin's `/brigade:work-item-start`, which knows none of these gates. A work item is finished when its done
-  criteria are met and shipped (released, or on `master` with CI green when no release carries it; a research or
-  decision work item when its answer is on it) and nothing on it is open. Then comment on it with what shipped
-  and move it to Done without being asked. Never close it: closing is the owner's word. A comment carries no
-  `Session stamp:` line, because the board records the member and the session. When something is still open,
-  say what it is and leave it in Doing; never report a work item as done without having moved it. Never put a
-  secret, a credential, a recipient's address or a customer's name on a work item: the board is a folder on
-  every teammate's machine. Numbers in commits and records before 2026-11-13 are cards of the AppShapes Trello
-  board, which holds no open card; they are history, and the same number on the board can be another piece of
-  work.
+  ships, its scratch removed, the landing comment, moved to Done. In this repository it is the way to start a
+  work item, not the plugin's `/brigade:work-item-start`, which knows none of these gates. A work item is
+  finished when its done criteria are met and shipped (released, or on `master` with CI green when no release
+  carries it; a research or decision work item when its answer is on it) and nothing on it is open. Then comment
+  on it with what shipped and move it to Done without being asked. Never close it: closing is the owner's word.
+  A comment carries no `Session stamp:` line, because the board records the member and the session. When
+  something is still open, say what it is and leave it in Doing; never report a work item as done without having
+  moved it. Never put a secret, a credential, a recipient's address or a customer's name on a work item: the
+  board is a folder on every teammate's machine. Numbers in commits and records before 2026-11-13 are cards of
+  the AppShapes Trello board, which holds no open card; they are history, and the same number on the board can
+  be another piece of work.
 - **Skills of this repository** live in `.claude/skills/`: [`commit`](../../../.claude/skills/commit/SKILL.md) and
   [`work-item-start`](../../../.claude/skills/work-item-start/SKILL.md). Each is linked here, and `make docs-check`
   fails on one that is not and on a link to one that is gone. The plugin's own skills (`plugin/skills/`) are the

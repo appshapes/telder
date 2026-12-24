@@ -20,9 +20,10 @@ one subject and is the only place its rules live.
 2. A merge conflict is the session's: resolved in place, both sides kept, the merge commit naming each file and how;
    never aborted, never handed back unless a side's intent cannot be told.
 3. Plans in `.context/plans/`, scratch in `.ignored/`; `handoff-2026-09-30.md` is the state, `telder-build-2026-09-30.md` the record.
-4. Work items are on the team's Brigade Board, tagged `telder`; `/work-item-start <n>` takes one to Done when it is
+4. A work item's scratch is named for its number and removed when it lands; nothing depends on a path in `.ignored/`.
+5. Work items are on the team's Brigade Board, tagged `telder`; `/work-item-start <n>` takes one to Done when it is
    shipped and nothing on it is open, unasked; never closed.
-5. Telder is the product, `telder` the plugin; `/tldr` and `/telder:update` its skills; the script keeps the old spelling.
+6. Telder is the product, `telder` the plugin; `/tldr` and `/telder:update` its skills; the script keeps the old spelling.
 
 Details: [Conventions](conventions.md).
 

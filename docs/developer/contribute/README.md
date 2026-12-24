@@ -11,7 +11,7 @@
 
 1. `make push message="<work item>: <Imperative summary>"`, or `/commit <work item>` in Claude Code.
 2. `master` only, merges only, never rebase; a merge conflict is resolved in place, never aborted.
-3. Plans in `.context/plans/`, scratch in `.ignored/`.
+3. Plans in `.context/plans/`, scratch in `.ignored/`, named for its work item and removed when it lands.
 
 Details: [Commit and push](commits.md).
 
@@ -21,7 +21,7 @@ Details: [Commit and push](commits.md).
    `brigade work-item list`, `brigade work-item show <n>`, and `brigade work-item add --tag telder` with the title
    on stdin.
 2. `/work-item-start <n>` in Claude Code takes one from reading it to Done: taken, scope agreed, built, proven,
-   reviewed, on `master` with CI green, released when the plugin changes, the landing comment.
+   reviewed, on `master` with CI green, released when the plugin changes, its scratch removed, the landing comment.
 3. A work item is finished when shipped and nothing on it is open: then it moves to Done, unasked, and is never
    closed.
 

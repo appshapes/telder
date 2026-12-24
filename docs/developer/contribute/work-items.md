@@ -23,10 +23,10 @@ asking you only where the work item leaves a real choice: it reads the work item
 to Doing, agrees the scope and the approach with you, builds under the rule files, proves each done criterion
 against the running thing (`make hook-smoke` for the script, a session you start with `make plugin-dev` for a
 skill or an option; a green build alone proves nothing), has the change reviewed, pushes it to `master` and
-watches `ci.yml` until both jobs are green, cuts the release when the change is under `plugin/`, writes the
-landing comment on the work item and moves it to Done. A second argument names another of your sessions that this
-one leads over Brigade. In this repository it replaces the Brigade plugin's `/brigade:work-item-start`, which
-knows none of Telder's gates.
+watches `ci.yml` until both jobs are green, cuts the release when the change is under `plugin/`, removes the
+scratch it made for the work item (unless you say to keep it), writes the landing comment on the work item and
+moves it to Done. A second argument names another of your sessions that this one leads over Brigade. In this
+repository it replaces the Brigade plugin's `/brigade:work-item-start`, which knows none of Telder's gates.
 
 **When a work item is finished.** Its done criteria are met and shipped (released, or on `master` with CI green
 when no release carries it; a research or decision work item when its answer is on it) and nothing on it is open.
@@ -41,19 +41,23 @@ stays as it is; no card is open there, and a number of that time can name anothe
 ## A typical cycle
 
 ```
-1.  /work-item-start 272              read, take, agree the scope, build, prove, review, push, CI, release, comment, Done
+1.  /work-item-start 272              read, take, agree the scope, build, prove, review, push, CI, release,
+                                      clear the scratch, comment, Done
 ```
 
 By hand, the same cycle:
 
 ```
 1.  brigade work-item show 272        read it; assign it to yourself and move it to Doing
-2.  work, in conversation             plans in .context/plans/, scratch in .ignored/, make test
+2.  work, in conversation             plans in .context/plans/, scratch in .ignored/ under the number, make test
 3.  make plugin-dev                   try the plugin in a fresh Claude Code, from your own terminal
 4.  /commit 272                       commit and push to master; watch ci.yml
 5.  make release version=<v> work_item=272   when the change is under plugin/
-6.  comment, move to Done             when every criterion is met and shipped
+6.  remove the work item's scratch    when every criterion is met and shipped, and nothing on it is open
+7.  comment, move to Done             what shipped, and what of the scratch was kept
 ```
 
 Step 3 runs in your own terminal, because a Claude Code session cannot start another one inside itself with a
-clean environment.
+clean environment. Step 6 is the rule "Scratch ends with its work item" of the agent's
+[Conventions](../../agent/repository/conventions.md), which says what is moved out first and how the rest is
+removed.

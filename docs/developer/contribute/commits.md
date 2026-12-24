@@ -36,6 +36,9 @@ in that last case.
 - **Plans** go in `.context/plans/`, **scratch** in `.ignored/` (gitignored); never a stray file in the root. A
   piece of work that lands appends its lines to `.context/plans/handoff-2026-09-30.md`, the state of the work,
   and a feature gets a dated record page beside it ([Evidence](../evidence/README.md)).
+- **Scratch ends with its work item.** It is named for the work item's number and removed when the work item
+  lands, and nothing may depend on a path in `.ignored/`: the rule is in
+  [Conventions](../../agent/repository/conventions.md).
 - **Shell** goes through shellcheck 0.9.0 in Docker before a push ([Run the gate](../build-and-test/gates.md)).
 - **Every push is a submission.** Anthropic's directory scans each commit on `master`, so a change under
   `plugin/` passes the whole gate first ([Change the listing](../change/listing.md)).
