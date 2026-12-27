@@ -120,10 +120,10 @@ check).
    own time. **When the work changes what the plugin ships** (anything under `plugin/`), it is shipped only by a
    release, and the release is this work item's, at the version step 2 named:
    `make release version=<v> work_item=<number>` on a clean `master` with `gh` logged in, then
-   `gh run list --workflow release.yml` until the release run is green. The board's step that `make release` prints
-   at its end waits for step 7: the board refuses to publish a release while the work named for it is not in Done.
-   Work that ships nothing (a page, a gate, a
-   repository skill) is shipped when it is on `master` with CI green.
+   `gh run list --workflow release.yml --branch v<v>` until the release run is green. The board's step that
+   `make release` prints at its end waits for step 7: the board refuses to publish a release while the work named for
+   it is not in Done. Work that ships nothing (a page, a gate, a repository skill) is shipped when it is on `master`
+   with CI green.
 6. **Clear the scratch.** A work item's working files end with it (the conventions rule file, "Scratch ends with
    its work item"). When the work is finished and nothing of it is still open, remove the scratch this session
    made for it, without asking: the notes, logs, screenshots and test output that are no part of what was

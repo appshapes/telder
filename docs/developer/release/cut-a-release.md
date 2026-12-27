@@ -30,8 +30,11 @@ one with no entry) and runs `make docs-check`, and publishes the GitHub release 
 tag.
 
 ```sh
-gh run list --workflow release.yml
+gh run list --workflow release.yml --branch v<v>    # the tag's own run
 ```
+
+Without `--branch` the newest run listed can be an older release's: on 2026-12-27 the list held 0.7.1 and then 0.4.2,
+and none of the releases between them.
 
 ## After
 
@@ -60,6 +63,7 @@ brigade work-item close <n> done                 # for each one whose landing co
 brigade roadmap --project Telder                 # the roadmap items: look at each one under `to settle`
 brigade work-item show <roadmap item>            # how each work item under it stands, and when the goal is reached
 brigade work-item close <roadmap item> done      # when all work under it is closed or out, and no part of the goal is without work
+brigade release show Telder <v>                  # read it back: out since when, and what it carried
 ```
 
 - The order matters. `publish` is refused (`unfinished`) while a work item that names the release is not done: finish
