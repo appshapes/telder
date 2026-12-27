@@ -9,6 +9,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 **Who must act**
 
+- **User:** nothing.
+
+## [0.7.2] — 2026-12-27
+
+**Who must act**
+
 - **User:** nothing, unless your own permission settings name the script's file, `tldr-hook`. Then write `tldr-hook.py`
   there after the update ("The hook names `python3` as its program, and the script's file is `tldr-hook.py`").
 
