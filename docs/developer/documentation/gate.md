@@ -27,7 +27,8 @@ as a guard before publishing.
 | `decisions` | an ADR under `docs/decisions/` is not named `NNNN-short-title.md`, reuses a number, does not start `# NNNN. `, has no valid Status (Proposed is not one), no Date or no Supersedes line, or no `## Decision` section or an empty one, names a superseding ADR that does not exist or the ADRs that supersede a part out of order, is not listed under "The decisions" in `docs/decisions/README.md`, or carries a misplaced or misspelt Corrected entry; and, where the tree is a git repository, an ADR that has landed on the default branch differs from its text there beyond its Status line without a new Corrected entry, in its title, another header line or its Decision section, or is gone from the tree (a link's target may change; one of two ADRs that landed under one number may be renumbered; an ADR a branch added may be revised until it merges) |
 
 External links are never checked: a site going down is not a bug in this repository. Markdown inside fenced code
-blocks and inline code is ignored. An anchor matches a heading by GitHub's slug rule, and by letters and digits
+blocks and inline code is ignored. A link may wrap over the lines of its paragraph or list item, and is read as one.
+An anchor matches a heading by GitHub's slug rule, and by letters and digits
 alone when a dialect differs.
 
 A finding reads `docs-check: <check>: <path>: <what>`; fix the page it names. The planted violations in the test

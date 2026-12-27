@@ -6,9 +6,14 @@ Telder is developed on `master`: merges only, never rebase, and every commit goe
 make push message="127: Redesign the documentation around three personas"
 ```
 
-`make commit` pulls (`git pull --no-edit`, a plain merge), runs the tests (the documentation gate among them)
-and `plugin-check`, stages **every** working-tree change (`git add --verbose :/ .`) and commits; `make push`
-adds the push. In a shared checkout, check `git status` first: another session's edits are staged too.
+`make commit` pulls (`git pull --no-rebase --no-edit`, a plain merge whatever git's configuration says), runs the
+tests (the documentation gate among them) and `plugin-check`, stages **every** working-tree change
+(`git add --verbose :/ .`) and commits; `make push` adds the push. In a shared checkout, check `git status` first:
+another session's edits are staged too.
+
+With nothing to commit, `make push` needs no message: it says so and pushes what the branch is ahead of origin by, a
+merge you concluded or a push that was refused. With nothing ahead either, it says there is nothing to push. Both end
+well, and the tests run first in both.
 
 **A merge conflict** is resolved where it happens, by whoever hit it: keep what both sides meant, run the gates, and
 say in the merge's commit message which files conflicted and how each was resolved. Never `git merge --abort` to
@@ -29,7 +34,7 @@ only when it cannot tell what a side meant.
 - **Scratch ends with its work item.** It is named for the work item's number and removed when the work item
   lands, and nothing may depend on a path in `.ignored/`: the rule is in
   [Conventions](../../agent/repository/conventions.md).
-- **Shell** goes through shellcheck 0.9.0 in Docker before a push ([Run the gate](../build-and-test/gates.md)).
+- **Shell** goes through shellcheck 0.11.0, CI's version, before a push ([Run the gate](../build-and-test/gates.md)).
 - **Every push is a submission.** Anthropic's directory scans each commit on `master`, so a change under
   `plugin/` passes the whole gate first ([Change the listing](../change/listing.md)).
 - **Documentation** moves with the change: a changed procedure changes its leaf and its TL;DR; a new `make`

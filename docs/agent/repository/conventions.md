@@ -1,7 +1,8 @@
 # Conventions: git, commits, work items, plans, names
 
 - **Branch and history.** Work on `master`. Merges only: never `git rebase`, never `git pull --rebase`, never a
-  force-push of pushed history. Integrate with `git pull --no-edit`.
+  force-push of pushed history. Integrate with `make pull` (`git pull --no-rebase --no-edit`: git's configuration can
+  turn a plain `git pull` into a rebase, or into a refusal).
 - **A merge conflict is the session's to resolve, in place** (the owner's global rule, made this repository's on
   2026-11-13, work item 297; its stash steps corrected by work item 299). A pull conflicts when origin and local
   commits it has not seen change the same lines; `make push` then stops at its pull, with a merge in progress.
@@ -16,9 +17,9 @@
   3. Conclude the merge with a commit that names every file that conflicted and how it was resolved:
      `git commit -m "<work item>: Merge origin/master: <file>: <how>; <file>: <how>"`. No pull works until it is
      concluded.
-  4. Push: `make push message="…"` when the work itself is still uncommitted, otherwise `make pull` then
-     `git push` (on a clean tree `make push` stops at the commit, with nothing to commit). If origin moved again,
-     its new conflict is resolved the same way.
+  4. Push: `make push message="…"` when the work itself is still uncommitted, otherwise `make push` alone (on a clean
+     tree the chain has nothing to commit, says so and pushes the merge; work item 648). If origin moved again, its
+     new conflict is resolved the same way.
 
   When the pull refuses with `Your local changes to the following files would be overwritten by merge`, no merge has
   started. Other sessions may share the checkout and its one list of stashes:

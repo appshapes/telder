@@ -13,7 +13,7 @@ script and runs the unit tests with the nested `claude -p` faked, so it needs no
 | For | You need |
 | --- | --- |
 | `make test`, `make push`, `make docs-check` | Python 3.9 or newer, `make`, `git` |
-| `make plugin-check`, `make lint` | shellcheck (`brew install shellcheck`); CI's runner has 0.9.0, see [Run the gate](../build-and-test/gates.md) |
+| `make plugin-check`, `make lint` | shellcheck (`brew install shellcheck`); CI's runner has 0.11.0, see [Run the gate](../build-and-test/gates.md) |
 | `make plugin-validate` | `claude` on `PATH`, not logged in |
 | `make plugin-dev`, `make hook-smoke` | `claude` on `PATH`, logged in |
 | `make release` | `gh`, logged in |

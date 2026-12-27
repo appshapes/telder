@@ -1,6 +1,11 @@
 # scratch files (CLAUDE.md: ephemeral scratch goes here)
 .ignored/
 
+# The team's folder of the Brigade Board and of synced notes: a session's own files, never committed, and `make push`
+# stages every change. No trailing slash: a second checkout can link its `.brigade` to this one's, and `.brigade/`
+# would match only a directory. `.brigade.json`, the team's configuration, is another name and is not ignored.
+.brigade
+
 # Claude: local-only overrides (brigade's convention; absent in fresh clones)
 CLAUDE.user.md
 

@@ -69,8 +69,8 @@ def pin_version(root, version):
     write(root, docscheck.PLUGIN_MANIFEST, new)
 
 
-# The planted ADR of the decisions cases: well formed, with a fact, a titled link, a reference link and a code span
-# that looks like a link in its Context, and a sentence and a link in its Decision, for a case to change.
+# The planted ADR of the decisions cases: well formed, with a fact, a titled link, a reference link, a link that wraps
+# over two lines, and code that looks like a link on one line and over two in its Context, and a sentence and a link in its Decision, for a case to change.
 PLANTED_NAME = "9999-a-planted-decision.md"
 PLANTED_REL = docscheck.DECISIONS_DIR + "/" + PLANTED_NAME
 PLANTED_FACT = "counted 4 planted"
@@ -85,6 +85,7 @@ def planted_adr(number="9999", status="Accepted"):
             + "- **Status:** %s\n- **Date:** 2026-11-13\n- **Supersedes:** none\n\n" % status
             + "## Context\n\nThe gate counted 4 planted violations. See [the template](0000-template.md \"the template\"), "
             + "[the index][idx] and the form `[words](target.md)`, or [`0000`](0000-template.md).\n\n[idx]: README.md\n\n"
+            + "A link [whose words\nwrap](README.md#record-a-decision) is one, and `[a form\nthat wraps](target.md)` is none.\n\n"
             + "## Decision\n\nWe plant one ADR. [The index](README.md) lists it.\n\n"
             + "## Alternatives considered\n\n- Plant none. Lost: the rule would be unproven.\n\n"
             + "## Evidence\n\nNone measured.\n\n## Consequences\n\nNone.\n\n## References\n\n- Work item 310.\n")
@@ -128,6 +129,12 @@ MUTATIONS = [
      lambda root: append(root, "docs/user/install/install.md", "\nSee [nowhere](nowhere.md).\n")),
     ("links: a missing anchor", "links",
      lambda root: append(root, "docs/user/install/install.md", "\nSee [a section](uninstall.md#no-such-heading).\n")),
+    ("links: a missing page behind words that wrap", "links",
+     lambda root: append(root, "docs/user/install/install.md", "\nSee [nowhere\nat all](nowhere.md).\n")),
+    ("links: a missing page on the line after its words", "links",
+     lambda root: append(root, "docs/user/install/install.md", "\nSee [nowhere](\nnowhere.md).\n")),
+    ("links: a missing page between two pieces of code that wrap", "links",
+     lambda root: append(root, "docs/user/install/install.md", "\nSee `one\ntwo` and [nowhere](nowhere.md) and `three\nfour`.\n")),
     ("links: a CLAUDE.md import that names no file", "links",
      lambda root: append(root, docscheck.CLAUDE_FILE, "\n@docs/agent/repository/missing.md\n")),
     ("reach: a page nothing links", "reach",
@@ -223,6 +230,30 @@ class DocsGate(unittest.TestCase):
                 self.assertIn(check, {f.check for f in findings}, "the gate reported %r, none of them under the check %r" % ([str(f) for f in findings], check))
                 checks.add(check)
         self.assertEqual({"readme", "persona", "topic", "links", "reach", "skills", "agent", "options", "make", "changelog", "decisions"}, checks)
+
+    def test_a_link_goes_no_further_than_its_block(self):
+        """What a line break may stand in, and what ends the block a link is read in."""
+        for page, want in (
+                ("[a](one.md) and [b\nc](two.md)", ["one.md", "two.md"]),
+                ("[a](\n  one.md\n)", ["one.md"]),
+                ("[a](one.md\n\"a title\")", ["one.md"]),
+                ("[`a\nb`](one.md)", ["one.md"]),
+                ("- [a\n  b](one.md)\n- [c](two.md)", ["one.md", "two.md"]),
+                ("[a\nb]: one.md\n[c]: two.md", ["two.md"]),
+                ("[a\n\nb](one.md)", []),
+                ("[a\n- b](one.md)", []),
+                ("[a\n# b](one.md)", []),
+                ("[a\n| b](one.md) |", []),
+                ("[a\n```\nb](one.md)\n```", []),
+                ("```\n[a](one.md)\n```\n[b](two.md)", ["two.md"]),
+                ("`a\n[b](one.md)\nc`", []),
+                ("``a`b`` and [c](one.md)\nand `code`", ["one.md"]),
+                ("``a ` [b](one.md)\n`` and [c](two.md)", ["two.md"]),
+                ("an escaped \\` and [c](one.md)\nand `code`", ["one.md"]),
+                ("a ` alone\n\n[b](one.md) and ` alone", ["one.md"]),
+                ("[a](`one.md`)", [])):
+            with self.subTest(page=page):
+                self.assertEqual([l.target for l in docscheck.Doc("page.md", page).links], want)
 
     def test_a_status_names_every_adr_that_supersedes_a_part(self):
         """A Status that is superseded in part names each superseding ADR once, the lowest number first (brigade's
@@ -383,6 +414,9 @@ class DecisionsHistory(unittest.TestCase):
             ("a titled link repointed", changed(committed, '(0000-template.md "the template")', '(README.md "the template")'), None),
             ("a reference link repointed", changed(committed, "[idx]: README.md", "[idx]: 0000-template.md"), None),
             ("a link whose words are inline code repointed", changed(committed, "[`0000`](0000-template.md)", "[`0000`](README.md)"), None),
+            ("a link whose words wrap repointed", changed(committed, "wrap](README.md#record-a-decision)", "wrap](0000-template.md)"), None),
+            ("the words of a link that wraps", changed(committed, "[whose words\n", "[whose word\n"), "beyond the Status line"),
+            ("what looks like a link inside code that wraps", changed(committed, "that wraps](target.md)`", "that wraps](other.md)`"), "beyond the Status line"),
             ("the inline code of a link's words", changed(committed, "[`0000`]", "[`0001`]"), "beyond the Status line"),
             ("what looks like a link inside inline code", changed(committed, "`[words](target.md)`", "`[words](other.md)`"), "beyond the Status line"),
             ("a titled link's title", changed(committed, '"the template")', '"a template")'), "beyond the Status line"),

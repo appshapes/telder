@@ -96,15 +96,13 @@ release: ## Bump the manifest to $(version), move the changelog's Unreleased sec
 # ========== Commit chain ==========
 
 .PHONY: pull
-pull: ## Merge origin into the current branch (plain merge — never rebase; no editor)
-	git pull --no-edit
+pull: ## Merge origin into the current branch (plain merge — never rebase, whatever git's configuration says; no editor)
+	git pull --no-rebase --no-edit
 
 .PHONY: commit
-commit: pull test plugin-check ## Pull, test, check the plugin tree, stage, commit (usage: make commit message="<work item>: ...")
-	@test -n "$(message)" || { echo "usage: make commit message=\"<work item>: <Imperative summary>\""; exit 1; }
-	git add --verbose :/ .
-	git commit -m "$(message)"
+commit: pull test plugin-check ## Pull, test, check the plugin tree, stage, commit (usage: make commit message="<work item>: ..."; with nothing to commit it says so and ends well)
+	scripts/commit-push.sh commit "$(message)"
 
 .PHONY: push
-push: commit ## commit + push
-	git push
+push: commit ## commit + push (with nothing to commit, pushes what is ahead of origin; with nothing ahead either, says so)
+	scripts/commit-push.sh push

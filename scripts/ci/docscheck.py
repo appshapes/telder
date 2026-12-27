@@ -16,6 +16,7 @@ usage: python3 scripts/ci/docscheck.py check       (make docs-check: one finding
 tests/test_docscheck.py runs `run` against the repository and against a copy with each violation planted, inside
 `make test`, so `make push`, CI and the release sequence all run the gate.
 """
+import bisect
 import json
 import os
 import re
@@ -76,8 +77,12 @@ OPTION_PAGES = [OPTIONS_PAGE, PACKAGE_PAGE]
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
 CODE_RE = re.compile(r"`[^`\n]*`")
+# Inline code as Markdown reads it over the lines of a block: it ends at the next run of as many backticks as opened it.
+WRAPPED_CODE_RE = re.compile(r"(?<![\\`])(`+)(?!`)(.+?)(?<!`)\1(?!`)", re.S)
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
-LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+# A link as Markdown reads it: its words, and what stands around its target in the parentheses, may wrap over lines. The
+# target itself never does. `\0` covers inline code (link_targets), so code is never a target.
+LINK_RE = re.compile(r"!?\[[^\]]*\]\(\s*([^)\s\0]+)(?:\s+\"[^\"]*\")?\s*\)")
 REF_DEF_RE = re.compile(r"^\s*\[[^\]]+\]:\s*(\S+)")
 SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
 IMPORT_RE = re.compile(r"(?:^|\s)@([A-Za-z0-9_./-]+)")
@@ -186,6 +191,49 @@ def _link_text(match):
     return s[s.index("[") + 1 : s.index("]")]
 
 
+def link_targets(lines):
+    """Where the target of every link stands in a page's lines: (line, start, end), in order. This is what a link is for
+    the links check and for the history half of the decisions check alike. The lines are read a block at a time, because
+    a link or a piece of inline code may wrap over the lines of a paragraph and goes no further: a blank line, a fence, a
+    heading, a table row and the start of a list item each end a block. What is inside a fenced block or inline code is
+    no link; a link whose words are inline code is one."""
+    blocks, block, fenced = [], [], False
+    for i, line in enumerate(lines):
+        fence = FENCE_RE.match(line)
+        if fence:
+            fenced = not fenced
+        alone = HEADING_RE.match(line) or TABLE_RE.match(line)
+        if fence or fenced or alone or not line.strip() or LIST_RE.match(line):
+            blocks.append(block)
+            block = []
+        if fence or fenced or not line.strip():
+            continue
+        block.append(i)
+        if alone:
+            blocks.append(block)
+            block = []
+    blocks.append(block)
+    out = []
+    for block in blocks:
+        text = "\n".join(lines[i] for i in block)
+        covered = WRAPPED_CODE_RE.sub(lambda m: re.sub(r"[^\n]", "\0", m.group(0)), text)
+        starts, at = [], 0
+        for i in block:
+            starts.append(at)
+            at += len(lines[i]) + 1
+        found = {}
+        for m in LINK_RE.finditer(covered):
+            n = bisect.bisect_right(starts, m.start(1)) - 1
+            found.setdefault(n, []).append((block[n], m.start(1) - starts[n], m.end(1) - starts[n]))
+        for n, i in enumerate(block):
+            if n not in found:
+                m = REF_DEF_RE.match(covered[starts[n] : starts[n] + len(lines[i])])
+                if m:
+                    found[n] = [(i, m.start(1), m.end(1))]
+            out += found.get(n, [])
+    return out
+
+
 class Doc:
     def __init__(self, rel, data):
         self.rel = rel
@@ -215,11 +263,8 @@ class Doc:
                 self.headings.append(Heading(len(m.group(1)), title, slug, i))
             stripped = CODE_RE.sub("", line)
             self.text[i] = stripped
-            for lm in LINK_RE.finditer(stripped):
-                self.links.append(Link(lm.group(1), i))
-            rm = REF_DEF_RE.match(stripped)
-            if rm:
-                self.links.append(Link(rm.group(1), i))
+        for i, start, end in link_targets(self.raw):
+            self.links.append(Link(self.raw[i][start:end], i))
 
     def has_anchor(self, anchor):
         anchor = anchor.lower()
@@ -388,30 +433,13 @@ class Adr:
                 and self.fields == other.fields and self.decision == other.decision and self.rest == other.rest)
 
 
-def _drop_targets(line):
-    """Empty the target of every link of a line. Inline code is covered while the links are looked for: what looks
-    like a link inside it is none, and a link whose words are inline code is one."""
-    covered = CODE_RE.sub(lambda m: "\0" * len(m.group(0)), line)
-    targets = [m.span(1) for m in LINK_RE.finditer(covered)]
-    if not targets:
-        targets = [m.span(1) for m in REF_DEF_RE.finditer(covered)]
-    for start, end in reversed(targets):
-        line = line[:start] + line[end:]
-    return line
-
-
 def unlinked(text):
     """An ADR's text as the history half compares it: the target of every link dropped, so that repointing a
-    link is no change. A link is what the links check takes for one (outside a fenced block and outside inline
-    code); anything else that looks like a target is the ADR's own words and is kept."""
+    link is no change. A link is what the links check takes for one (link_targets); anything else that looks like
+    a target is the ADR's own words and is kept."""
     lines = text.replace("\r\n", "\n").split("\n")
-    fenced = False
-    for i, line in enumerate(lines):
-        if FENCE_RE.match(line):
-            fenced = not fenced
-            continue
-        if not fenced:
-            lines[i] = _drop_targets(line)
+    for i, start, end in reversed(link_targets(lines)):
+        lines[i] = lines[i][:start] + lines[i][end:]
     return "\n".join(lines)
 
 

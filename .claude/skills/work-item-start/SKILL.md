@@ -102,7 +102,8 @@ check).
    telder --project Telder` with the title on stdin, under its roadmap item where one fits (the conventions rule file,
    "The project Telder"), and the report names it.
 4. **Prove it working.** Run the acceptance gate, `make test lint plugin-check plugin-validate docs-check`, and
-   shellcheck 0.9.0 in Docker as well as the local one for a shell file (the gates rule file has the command).
+   for a shell file make sure that the local shellcheck is CI's version (the gates rule file has the version, and the
+   command for a machine with another one).
    Then hold every done criterion of the work item against the running thing: a change to the script or the
    instructions through `make hook-smoke` (a real nested call on the sample reply), a skill or an option through a
    live session that the user starts from their own terminal with `make plugin-dev` (never from inside this

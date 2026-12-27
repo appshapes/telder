@@ -18,6 +18,6 @@ Makefile's `##` comment, never this page. A trailing ` (CI)` marks a target a wo
 | `plugin-dev` | Start Claude Code with the local plugin (usage: make plugin-dev [opts='{"model":"..."}'] [mode=default]) |
 | `print-version` | Print the version the plugin manifest pins |
 | `release` | Bump the manifest to $(version), move the changelog's Unreleased section, commit as `<work item>: Release $(version)`, tag v$(version) and push the tag (usage: make release version=0.1.0 work_item=<n>; card=<n> is still accepted) |
-| `pull` | Merge origin into the current branch (plain merge — never rebase; no editor) |
-| `commit` | Pull, test, check the plugin tree, stage, commit (usage: make commit message="<work item>: ...") |
-| `push` | commit + push |
+| `pull` | Merge origin into the current branch (plain merge — never rebase, whatever git's configuration says; no editor) |
+| `commit` | Pull, test, check the plugin tree, stage, commit (usage: make commit message="<work item>: ..."; with nothing to commit it says so and ends well) |
+| `push` | commit + push (with nothing to commit, pushes what is ahead of origin; with nothing ahead either, says so) |

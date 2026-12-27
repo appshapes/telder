@@ -13,7 +13,7 @@
 
 1. `make test lint plugin-check plugin-validate docs-check`.
 2. `make push` runs `test` and `plugin-check` after the pull and before the commit; CI runs all five.
-3. Shell goes through shellcheck 0.9.0 in Docker as well as the local one before a push.
+3. Shell goes through shellcheck 0.11.0, CI's version, before a push: `make lint` where that is the local one.
 
 Details: [Run the gate](gates.md).
 
@@ -29,7 +29,7 @@ Details: [Run the tests](tests.md).
 
 1. `ci.yml`: `fast` on Ubuntu (the whole gate), `macos` (the tests under the user platform's `python3`);
    `release.yml` on a `v*` tag.
-2. The `fast` job prints the runner's tool versions in its inventory step; shellcheck is 0.9.0 there.
+2. The `fast` job prints the runner's tool versions in its inventory step; shellcheck is 0.11.0 there.
 
 Details: [Know the CI](ci.md).
 

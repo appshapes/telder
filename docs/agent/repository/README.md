@@ -40,7 +40,7 @@ Details: [Invariants](invariants.md).
 ## Pass the gates
 
 1. `make test lint plugin-check plugin-validate docs-check` before pushing anything under `plugin/`.
-2. shellcheck 0.9.0 through Docker as well as the local one before pushing a shell file.
+2. shellcheck 0.11.0, CI's version, on a shell file before pushing it: `make lint` where that is the local one.
 3. `make release version=X.Y.Z work_item=<n>`, then the board's step it prints; a published tag is never moved.
 
 Details: [Gates](gates.md).

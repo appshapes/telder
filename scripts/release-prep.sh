@@ -91,9 +91,9 @@ grep -q '^## \[Unreleased\]' "$changelog" || die "$changelog has no '## [Unrelea
 make docs-check >/dev/null || die "the documentation gate failed: run 'make docs-check' and fix what it names before releasing"
 
 if [ "$dry_run" = 1 ]; then
-  say "DRY_RUN=1: skipping 'git pull --no-edit'"
+  say "DRY_RUN=1: skipping 'git pull --no-rebase --no-edit'"
 else
-  git pull --no-edit
+  git pull --no-rebase --no-edit
 fi
 
 # ---- 1. bump the pin --------------------------------------------------------------------------------------------
