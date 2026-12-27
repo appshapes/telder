@@ -1,6 +1,6 @@
 # Change the script
 
-`plugin/scripts/tldr-hook` is the whole plugin at run time: Claude Code runs it as the `MessageDisplay` hook, and
+`plugin/scripts/tldr-hook.py` is the whole plugin at run time: Claude Code runs it as the `MessageDisplay` hook, and
 the `/tldr` skill runs it as a small command line. The rules it keeps are the agent's
 [Invariants](../../agent/repository/invariants.md); this page is where each one lives in the file and what to run
 after a change.
@@ -9,8 +9,9 @@ after a change.
 
 - **One file, standard library only, Python 3.9 or newer.** No package is installed on a user's machine, and
   `make plugin-check` refuses anything under `plugin/` the allowlist does not name.
-- **Exec form.** `plugin/hooks/hooks.json` names the script as `command` with an empty `args` array and a
-  130-second `timeout`; never a shell string. `plugin-check` holds the form, the mode (100755 in git) and the
+- **Exec form.** `plugin/hooks/hooks.json` names `python3` as `command` and the script as the first of `args`, with a
+  130-second `timeout`; never a shell string, and never the script itself as the command
+  ([ADR 0004](../../decisions/0004-start-the-hook-through-python3.md)). `plugin-check` holds the form, the file and the
   timeout.
 - **Stdout is the hook's JSON reply and nothing else.** Diagnostics go to stderr through `warn`, prefixed
   `tldr:`, which Claude Code's debug file records.

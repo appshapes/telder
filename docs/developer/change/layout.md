@@ -5,7 +5,7 @@
 | `plugin/.claude-plugin/plugin.json` | the manifest: name `telder`, the version pin, the listing fields, the eight options |
 | `plugin/.claude-plugin/icon.png` | the listing icon, rendered from [`docs/assets/icon.svg`](../../assets/icon.svg) |
 | `plugin/hooks/hooks.json` | the one hook, `MessageDisplay`, exec form |
-| `plugin/scripts/tldr-hook` | the script: reads the hook input, gates on length, runs the nested `claude -p`, replies; and the `/tldr` skill's command line |
+| `plugin/scripts/tldr-hook.py` | the script: reads the hook input, gates on length, runs the nested `claude -p`, replies; and the `/tldr` skill's command line |
 | `plugin/skills/tldr/SKILL.md` | `/tldr`, `/tldr instructions`, `/tldr off`, `/tldr on`, `/tldr status` |
 | `plugin/skills/update/SKILL.md` | `/telder:update`: refresh the marketplace, update the install, ask for `/reload-plugins` |
 | [`plugin/README.md`](../../../plugin/README.md) | the listing Anthropic's directory shows, and the privacy statement |

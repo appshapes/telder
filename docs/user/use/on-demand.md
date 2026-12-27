@@ -9,6 +9,13 @@ plugin's own, yours, the project's, then the format rules ([Change the instructi
 It puts the heading line over it, with the local date and time, and nothing else. If the previous reply was
 already a short list or a single question, it says so in one line instead.
 
+For `/tldr`, `/tldr instructions`, `/tldr off`, `on` and `status`, Claude runs the plugin's script as a command, and your
+permission mode decides whether you are asked first. In auto mode Claude Code's own check decides, and it let the command
+run in every run we made. In the modes that ask, Claude Code asks you, unless your permission settings allow the command:
+Anthropic's plugin directory does not let a plugin approve its own script for you. Answer **Yes**. The answer
+`Yes, and don't ask again for: python3 *` allows every `python3` command, not Telder's alone. The automatic summaries
+never ask.
+
 Two differences from the automatic summary:
 
 - **It works on any reply**, including one too short to get a summary by itself, and while `/tldr off` is in

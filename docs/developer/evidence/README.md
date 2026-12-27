@@ -29,7 +29,7 @@ Details: [Build record](../../../.context/plans/telder-build-2026-09-30.md).
 ## Read the directory record
 
 1. The submission to Anthropic's plugin directory: the portal, the scan's findings, the rename to `telder`, the
-   environment read by name, the approval and the catalog's lag.
+   environment read by name, the approval, and why no version after 0.4.2 was served.
 
 Details: [Directory submission](../../../.context/plans/directory-submission-2026-09-30.md).
 

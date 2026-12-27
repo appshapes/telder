@@ -2,7 +2,7 @@
 
 The current release is the one `plugin/.claude-plugin/plugin.json` pins. A release is one command on a clean
 `master`, published by the workflow the tag triggers, and served to users by Claude Code's background update,
-and by Anthropic's directory once it has reviewed the push.
+and by Anthropic's directory once it has approved the version and Publish was pressed in its portal.
 
 ## If you want to
 

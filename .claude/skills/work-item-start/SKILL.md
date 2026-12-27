@@ -68,7 +68,7 @@ check).
    `EOF`; Claude Code applies it at the user's next prompt, usually their answer in step 2, and the roster
    follows.
 2. **Review it.** Say in a few lines what the work item asks for, how it will be built and in which parts of
-   the repository (the script `plugin/scripts/tldr-hook`, a skill under `plugin/skills/`, the manifest and its
+   the repository (the script `plugin/scripts/tldr-hook.py`, a skill under `plugin/skills/`, the manifest and its
    options, the listing `plugin/README.md`, the gates under `scripts/`, the documentation), whether it changes
    what the plugin ships and so ends in a release, and at which version (a patch for a fix, a minor for a
    feature: the release page's rule), what is decided for now and what is still to confirm. What `show` printed under

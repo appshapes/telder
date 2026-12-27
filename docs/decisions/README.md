@@ -10,6 +10,8 @@ agent follows are in [documentation.md](../agent/repository/documentation.md) an
 
 - [0001. Record decisions as ADRs in the repository](0001-record-decisions-as-adrs.md)
 - [0002. Close finished work with a release, and write the release on the board](0002-close-finished-work-with-a-release.md)
+- [0003. Declare no allowed-tools on the /tldr skill](0003-declare-no-allowed-tools-on-the-tldr-skill.md)
+- [0004. Start the hook through python3, from a file that ends in .py](0004-start-the-hook-through-python3.md)
 
 ## Record a decision
 

@@ -5,13 +5,14 @@
 # appshapes/brigade. Exits non-zero on the FIRST failure, so a red line is always the whole story. One `ok: …`
 # line per check.
 #
-# 1  plugin/ holds only allow-listed paths            5  hooks.json is exec-form, its commands exist and are
-# 2  plugin/scripts/tldr-hook is 100755 in git           executable, and every hook sets a timeout
+# 1  plugin/ holds only allow-listed paths            5  hooks.json is exec form: python3 and the script,
+# 2  plugin/scripts/tldr-hook.py is 100755 in git        on MessageDisplay, with a timeout
 # 3  plugin.json "version" is one version token       6  the hook script compiles under python3
 # 4  no bin/, no mcpServers, no channels under plugin/ 7  sh -n and shellcheck -s sh on every shell script
 #                                                     8  no skill declares disable-model-invocation
 #                                                     9  the listing icon is a square PNG the directory accepts,
 #                                                        and the plugin README stays clear of two directory holds
+#                                                     10 no skill pre-approves a command the directory refuses
 #
 # Why textual JSON checks: hooks.json and plugin.json are small hand-written manifests, jq is not on every host
 # that runs `make plugin-check`, and the schema half is covered by `make plugin-validate` (`claude plugin validate
@@ -25,7 +26,7 @@ ok() { printf 'ok: %s\n' "$1"; }
 
 plugin_json=plugin/.claude-plugin/plugin.json
 hooks_json=plugin/hooks/hooks.json
-hook_script=plugin/scripts/tldr-hook
+hook_script=plugin/scripts/tldr-hook.py
 
 # ---- 1. the plugin/ file allowlist -------------------------------------------------------------------------------
 # find, not `git ls-files`: an untracked stray (a .DS_Store, a __pycache__) would be packaged by --plugin-dir just
@@ -33,14 +34,14 @@ hook_script=plugin/scripts/tldr-hook
 find plugin -type f -print | LC_ALL=C sort | while IFS= read -r f; do
   rel=${f#plugin/}
   case $rel in
-    .claude-plugin/plugin.json|.claude-plugin/icon.png|hooks/hooks.json|scripts/tldr-hook|README.md) ;;
+    .claude-plugin/plugin.json|.claude-plugin/icon.png|hooks/hooks.json|scripts/tldr-hook.py|README.md) ;;
     skills/*/*) ;;   # a skill directory and whatever it carries beside its SKILL.md
     *) die "not allow-listed under plugin/: $f" ;;
   esac
 done
 ok "plugin/ contains only allow-listed paths"
 
-# ---- 2. the hook script's mode as git records it (the exec-form hook runs the file directly) -----------------------
+# ---- 2. the hook script's mode as git records it (its first line lets a person run it by hand) --------------------
 git rev-parse --git-dir >/dev/null 2>&1 || die "not a git repository: cannot check the recorded file modes"
 modes=$(git ls-files -s plugin) || die "git ls-files failed"
 [ -n "$modes" ] || die "git tracks no file under plugin/"
@@ -66,37 +67,40 @@ if grep -rlE '"mcpServers"|"channels"' plugin >/dev/null 2>&1; then
 fi
 ok "no bin/, no mcpServers and no channels anywhere under plugin/"
 
-# ---- 5. hooks.json: exec form, every command there and executable, every hook with a timeout ---------------------
+# ---- 5. hooks.json: exec form, python3 and the plugin's script, with a timeout ------------------------------------
+# The directory asks for the interpreter by name in `command`, the file first in `args`, and a file name that fits the
+# interpreter (ADR 0004). Check 6 fails when the file is missing, which `claude plugin validate` does not see.
 [ -f "$hooks_json" ] || die "missing $hooks_json"
-types=$(awk '{ n += gsub(/"type"[[:space:]]*:/, "") } END { print n + 0 }' "$hooks_json")
-cmds=$(awk '{ n += gsub(/"command"[[:space:]]*:[[:space:]]*"/, "") } END { print n + 0 }' "$hooks_json")
-timeouts=$(awk '{ n += gsub(/"timeout"[[:space:]]*:/, "") } END { print n + 0 }' "$hooks_json")
-[ "$types" -gt 0 ] || die "$hooks_json declares no hook \"type\""
-[ "$types" = "$cmds" ] || die "$hooks_json has $types \"type\" keys but $cmds \"command\" strings: every hook must be exec form"
-[ "$types" = "$timeouts" ] || die "$hooks_json has $types hooks but $timeouts \"timeout\" keys: every hook sets its own timeout (the nested model call outlives the default)"
-bad=$(grep -oE '"type"[[:space:]]*:[[:space:]]*"[^"]*"' "$hooks_json" | grep -cv '"command"$' || true)
-[ "$bad" = 0 ] || die "$hooks_json has $bad hook entries whose \"type\" is not \"command\""
-grep -oE '"command"[[:space:]]*:[[:space:]]*"[^"]*"' "$hooks_json" |
-  sed -e 's/^"command"[[:space:]]*:[[:space:]]*"//' -e 's/"$//' |
-  while IFS= read -r cmd; do
-    [ -n "$cmd" ] || die "$hooks_json has an empty \"command\""
-    rest=${cmd#\$\{CLAUDE_PLUGIN_ROOT\}}
-    case $rest in
-      "$cmd")
-        case $cmd in /*) ;; *) die "$hooks_json command '$cmd' is neither absolute nor \${CLAUDE_PLUGIN_ROOT}-rooted" ;; esac
-        resolved=$cmd ;;
-      /*) resolved=plugin$rest ;;
-      *) die "$hooks_json command '$cmd' must continue with / after \${CLAUDE_PLUGIN_ROOT}" ;;
-    esac
-    case $cmd in
-      *[\ \	\;\|\&\<\>\(\)\`\"\']*) die "$hooks_json command '$cmd' is a shell string, not exec form: put arguments in \"args\"" ;;
-    esac
-    [ -f "$resolved" ] || die "$hooks_json names a hook command that does not exist: $cmd -> $resolved"
-    [ -x "$resolved" ] || die "$hooks_json names a hook command that is not executable: $cmd -> $resolved"
-  done
-args_bad=$(grep -oE '"args"[[:space:]]*:[[:space:]]*[^[:space:]]' "$hooks_json" | grep -cv '\[$' || true)
-[ "$args_bad" = 0 ] || die "$hooks_json has an \"args\" value that is not a JSON array"
-ok "$hooks_json is exec form, every hook command exists and is executable, every hook sets a timeout"
+python3 - "$hooks_json" "$hook_script" <<'PY' || exit 1
+import json
+import sys
+
+path, script = sys.argv[1:]
+start = ["${CLAUDE_PLUGIN_ROOT}/" + script[len("plugin/"):]]
+
+
+def die(message):
+    sys.exit(f"plugin-check: {path} {message}")
+
+
+with open(path, encoding="utf-8") as f:
+    events = json.load(f)["hooks"]
+hooks = [hook for groups in events.values() for group in groups for hook in group["hooks"]]
+if set(events) != {"MessageDisplay"} or not hooks:
+    die(f"registers {sorted(events)!r}: the plugin is one hook, on MessageDisplay")
+for hook in hooks:
+    command, args = hook.get("command"), hook.get("args")
+    if hook.get("type") != "command":
+        die(f"has a hook whose type is not command: {hook.get('type')!r}")
+    if command != "python3":
+        die(f"has the command {command!r}: name the interpreter, python3, and put the file first in args")
+    if args != start:
+        die(f"has the args {args!r}: they are {start!r} and nothing more (no args makes the command a shell string, and"
+            " a word after the file is a command to the script)")
+    if type(hook.get("timeout")) is not int or hook["timeout"] <= 0:
+        die("has a hook with no timeout in seconds: the nested model call outlives the default")
+PY
+ok "$hooks_json is exec form: one event, the plugin's script through python3, with a timeout"
 
 # ---- 6. the hook script compiles -------------------------------------------------------------------------------
 [ -f "$hook_script" ] || die "missing $hook_script"
@@ -160,5 +164,27 @@ if grep -n 'icon\.png' "$readme" >&2; then
   die "$readme names the icon file: the directory's scan holds a bundled image that a README names"
 fi
 ok "$icon is a square PNG the directory accepts, and $readme has no dollar sign and does not name the icon"
+
+# ---- 10. no skill pre-approves a command that the directory refuses ------------------------------------------------
+# An allow-list, because only the directory's own validator says which allowed-tools value passes. It refused every form
+# that names the plugin's Python script, and took the one below (measured 2026-12-27, ADR 0003). A new value is measured
+# there first, on a throwaway branch, and then added here. Only the front matter is read, and the value has to be whole
+# on its line: an indented line under the key, after a blank one too, adds to it.
+preapproved=$(awk '
+  FNR == 1 { front = /^---[[:space:]]*$/; key = 0; next }
+  !front { next }
+  /^---[[:space:]]*$/ { front = 0; next }
+  key && /^[[:space:]]*$/ { next }
+  key && /^[[:space:]]/ { print FILENAME ": " $0; next }
+  { key = 0 }
+  tolower($0) ~ /^[[:space:]"\047]*allowed-tools["\047]?[[:space:]]*:/ {
+    key = 1
+    if ($0 != "allowed-tools: Bash(claude plugin:*)") print FILENAME ": " $0
+  }' plugin/skills/*/SKILL.md)
+if [ -n "$preapproved" ]; then
+  printf '%s\n' "$preapproved" >&2
+  die "a skill pre-approves something other than 'Bash(claude plugin:*)': the directory refuses the plugin's own Python script in allowed-tools in every form, so measure a new value in its validator first (docs/decisions/0003-declare-no-allowed-tools-on-the-tldr-skill.md)"
+fi
+ok "no skill pre-approves a command the directory refuses"
 
 printf 'plugin-check: all checks passed\n'

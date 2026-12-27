@@ -5,8 +5,9 @@
   `prompt` hook), one Python script and its two skills under `plugin/`, the listing icon, and nothing else: no
   MCP server, no channel, no binary, no `bin/` directory (a plugin with `bin/` is not installable from claude.ai
   or Cowork). `make plugin-check` enforces the `plugin/` file allowlist.
-- **The hook script** is Python 3, standard library only, one file (`plugin/scripts/tldr-hook`), launched in exec
-  form (`command` + `args`, never a shell string). It never writes to stdout except the hook's JSON reply;
+- **The hook script** is Python 3, standard library only, one file (`plugin/scripts/tldr-hook.py`), launched in exec
+  form (`command` + `args`, never a shell string): `python3` is the command and the file its first argument, because the
+  directory asks for the interpreter by name and for a file name that fits it (ADR 0004). It never writes to stdout except the hook's JSON reply;
   diagnostics go to stderr, prefixed `tldr:`.
 - **The nested call.** The script spawns `claude -p` with an argument array and an environment stripped BY
   PREFIX of every variable whose name begins with `CLAUDE` — no underscore, so `CLAUDECODE` is covered — plus

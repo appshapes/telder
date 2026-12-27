@@ -6,7 +6,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_tldr_hook.Instructions 
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -t . -v         # what make test runs
 ```
 
-`make test` first compiles `plugin/scripts/tldr-hook` (with `compile()`, not `py_compile`, which would drop a
+`make test` first compiles `plugin/scripts/tldr-hook.py` (with `compile()`, not `py_compile`, which would drop a
 `__pycache__` under `plugin/` that the allowlist rightly refuses), then runs every `tests/test_*.py` under
 `unittest`. Nothing reaches the network and nothing needs a login: the nested `claude -p` is a fake that records
 its arguments and answers what the test says.

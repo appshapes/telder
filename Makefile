@@ -4,7 +4,7 @@
 
 # ========== Variables (alphabetical) ==========
 
-hook_script    := plugin/scripts/tldr-hook
+hook_script    := plugin/scripts/tldr-hook.py
 plugin_json    := plugin/.claude-plugin/plugin.json
 plugin_version := $(shell sed -nE 's/^[[:space:]]*"version":[[:space:]]*"([^"]+)".*/\1/p' $(plugin_json) | head -n 1)
 python         ?= python3
@@ -49,7 +49,7 @@ lint: ## shellcheck every shell script in the repository (CI)
 	shellcheck -s sh scripts/ci/*.sh scripts/*.sh
 
 .PHONY: plugin-check
-plugin-check: ## Static checks of plugin/: file allowlist, exec-form hooks, script mode, no bin/ or MCP, shellcheck, no secrets (CI)
+plugin-check: ## Static checks of plugin/: file allowlist, exec-form hooks, script mode, no bin/ or MCP, what a skill pre-approves, shellcheck, no secrets (CI)
 	scripts/ci/plugin-check.sh
 	scripts/ci/no-secrets.sh
 

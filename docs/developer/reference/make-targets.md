@@ -10,7 +10,7 @@ Makefile's `##` comment, never this page. A trailing ` (CI)` marks a target a wo
 | `setup` | Check the tools the gates need (python3, shellcheck, claude, gh) and set push.autoSetupRemote |
 | `test` | Compile the hook script and run the unit tests, the documentation gate among them (what `make commit` runs) (CI) |
 | `lint` | shellcheck every shell script in the repository (CI) |
-| `plugin-check` | Static checks of plugin/: file allowlist, exec-form hooks, script mode, no bin/ or MCP, shellcheck, no secrets (CI) |
+| `plugin-check` | Static checks of plugin/: file allowlist, exec-form hooks, script mode, no bin/ or MCP, what a skill pre-approves, shellcheck, no secrets (CI) |
 | `plugin-validate` | claude plugin validate on the marketplace and the plugin root (CI) |
 | `docs-check` | The documentation gate (card 127; work item 310): README and persona shapes, links and anchors, orphans, the plugin's and the repository's skills, the options pages, the generated make-target page, the changelog section, the ADRs and that a landed one keeps its text (CI) |
 | `docs-generate` | Regenerate docs/developer/reference/make-targets.md from this Makefile's help lines (docs-check fails when it is stale) |

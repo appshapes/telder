@@ -155,6 +155,6 @@
   product.
 - **Names.** Telder is the product and `telder` the plugin (`/plugin install telder@telder`; it was `tldr` until
   0.3.0, renamed for the directory, where a name is permanent and `tldr` drew three look-alike holds); `/tldr`
-  and `/telder:update` are its skills; the script `tldr-hook`, its log prefix `tldr:` and `TLDR_INNER` keep the
+  and `/telder:update` are its skills; the script `tldr-hook` (the file is `tldr-hook.py`, ADR 0004), its log prefix `tldr:` and `TLDR_INNER` keep the
   old spelling.
 - **Dates** in plans and records are absolute (`2026-10-22`), never relative.

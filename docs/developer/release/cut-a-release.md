@@ -40,8 +40,9 @@ and none of the releases between them.
 
 - Claude Code moves every install from the marketplace in the background and asks for `/reload-plugins`;
   `/telder:update` does it at once ([Update right now](../../user/update/update-now.md)).
-- Anthropic's directory scans the push and serves the version once reviewed, which can take a while
-  ([Change the listing](../change/listing.md)).
+- Anthropic's directory picks up the push within about 6 hours and approves or refuses the version. No mail came for
+  any since October, so look at the plugin's Versions tab in the portal: an approved version is served only after Publish is pressed there
+  ([The directory](../../agent/repository/directory.md)).
 - Comment the work item with the version, the commit, the tag and the run ids, and move it to Done when its
   criteria are met ([Take a work item](../contribute/work-items.md)).
 

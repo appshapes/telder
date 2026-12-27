@@ -1,10 +1,11 @@
 # Change the listing
 
 The plugin is submitted to Anthropic's plugin directory from this repository, folder `plugin`, branch `master`,
-through the developer portal at `claude.ai/directory/manage`. The directory scans every new commit on `master`,
-so a push is also a submission of a new version: a push that passes the scan goes live, and one that draws a
-hold waits for a reviewer. The rules are the agent's [The directory](../../agent/repository/directory.md) rule
-file; this page is what to do when you change one of the things it names.
+through the developer portal at `claude.ai/directory/manage`. The directory checks the new commits on `master`, so a
+push is also a submission of a new version. The version is approved or refused; an approved one waits in the portal until
+Publish is pressed, and then goes live or waits for a reviewer. The rules, and where Telder stands, are in the agent's
+[The directory](../../agent/repository/directory.md) rule file; this page is what to do when you change one of the things
+it names.
 
 ## The listing README
 
@@ -39,9 +40,16 @@ size from the PNG header), rendered at 1024 px from `docs/assets/icon.svg` in a 
 `svg` element with a transparent background. The directory takes its copy once, the first time the submission
 is saved or submitted in the portal, so a new icon in the repository does not change the listing afterwards.
 
+## What a skill pre-approves
+
+The directory refuses a skill whose `allowed-tools` line names the plugin's Python script, so the `/tldr` skill has none
+and the user's permission mode decides whether they are asked ([ADR 0003](../../decisions/0003-declare-no-allowed-tools-on-the-tldr-skill.md)).
+`make plugin-check` accepts one value under `plugin/skills/`, `Bash(claude plugin:*)`. To add another, push it on a
+throwaway branch, name the branch in the portal and press Validate, which saves nothing. Then add the value to the check.
+
 ## What the portal checks
 
 Anthropic's [plugin pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist) lists
 the checks and what each finding means. `.context/plans/directory-submission-2026-09-30.md` records what the
-portal said about Telder, which holds were cleared and how (the rename to `telder`, the environment read by
-name), and why each remaining warning is left for a reviewer.
+portal said about Telder, which findings were cleared and how (the rename to `telder`, the environment read by name, the
+`/tldr` skill's `allowed-tools` line), and what the others wait for.

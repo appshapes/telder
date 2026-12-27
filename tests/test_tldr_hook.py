@@ -1,4 +1,4 @@
-"""Unit tests for plugin/scripts/tldr-hook. `make test` runs them; no network, no claude: the nested call is a fake."""
+"""Unit tests for plugin/scripts/tldr-hook.py. `make test` runs them; no network, no claude: the nested call is a fake."""
 import contextlib
 import importlib.machinery
 import importlib.util
@@ -16,7 +16,7 @@ from unittest import mock
 sys.dont_write_bytecode = True
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SCRIPT = os.path.join(HERE, "..", "plugin", "scripts", "tldr-hook")
+SCRIPT = os.path.join(HERE, "..", "plugin", "scripts", "tldr-hook.py")
 
 
 def load_script():

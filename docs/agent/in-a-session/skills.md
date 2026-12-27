@@ -10,7 +10,7 @@ this page only names them.
 
 What the harness does around you:
 
-- **One hook.** `plugin/hooks/hooks.json` registers `plugin/scripts/tldr-hook` on `MessageDisplay`, exec form, a
+- **One hook.** `plugin/hooks/hooks.json` registers `plugin/scripts/tldr-hook.py` on `MessageDisplay`, exec form, a
   130-second timeout, the status message "Writing the TL;DR". Claude Code runs it on each chunk of a reply it
   shows; on the final chunk the script runs the nested call and hands back the summary as display content. The
   summary is appended to what the screen shows and nowhere else: not to the transcript, not to your context, so
@@ -18,9 +18,11 @@ What the harness does around you:
 - **The nested session** carries `TLDR_INNER=1`, so the hook returns at once there and a summary is never
   summarized. It has no tools and loads no plugin: nothing you do in a session is visible to it, and nothing it
   does is visible to you.
-- **Permissions.** The `tldr` skill declares `allowed-tools: Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/tldr-hook:*)`
-  and the `update` skill `Bash(claude plugin:*)`, for the turn that loaded each. The user's `permissions` rules
-  decide what else you may run.
+- **Permissions.** The `update` skill declares `allowed-tools: Bash(claude plugin:*)` for the turn that loaded it. The
+  `tldr` skill declares none, because Anthropic's directory refuses a skill that pre-approves a Python script
+  ([ADR 0003](../../decisions/0003-declare-no-allowed-tools-on-the-tldr-skill.md)): in auto mode
+  Claude Code's own check decides on the command, and in the modes that ask the user is asked before you run it, unless
+  their own `permissions` allow it.
 - **Where the script cannot run** (the chat on claude.ai, a machine without `python3`), the `tldr` skill says
   what to do instead: write the TL;DR under its own copy of the instructions, and say in one line that the
   automatic summaries exist only in Claude Code. The `update` skill says the app updates its plugins itself.

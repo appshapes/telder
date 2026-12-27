@@ -8,12 +8,43 @@ rules are Anthropic's [submit page](https://claude.com/docs/plugins/submit),
 Session `41-market-brigade` submitted Brigade the same day and passed on what it saw; what differs for Telder is
 said here.
 
-## State
+## State on 2026-12-27 (work item 646)
+
+What the portal showed, read that day by session `advisor-telder-rjae` in a browser that the owner signed in to. The
+sections below are the record of 2026-09-30 to 2026-10-22; where they differ, this one is right.
+
+- **Why the directory still served 0.4.2.** 0.5.0, 0.6.1 and 0.7.0 were approved on 2026-10-22 and waited for Publish,
+  which nobody pressed. The page says of auto-publish: "Doesn't apply for now: each version can go live or wait for an
+  Anthropic reviewer." Every version since is refused by directory policy, by an automatic check, beginning with `3357c11`
+  the same day and up to 0.7.1.
+- **Publish was pressed for 0.7.0** (`e6443f2`), the newest approved version. It waits for a reviewer.
+- **The four findings that refuse 0.7.1**, and what each waits for:
+
+| Finding | What settles it |
+| --- | --- |
+| Hooks of type command accepted only from Verified organizations | Verified |
+| Files outside the allowed list or over the size limit accepted only from Verified organizations (the script, a file with no extension) | Verified |
+| allowed-tools entries beyond plain Read/Grep/Glob/LS accepted only from Verified organizations | Verified |
+| Pre-approves broad shell access in allowed-tools (`skills/tldr/SKILL.md`) | the line is removed (ADR 0003, which has every form that was tried) |
+
+- **Verified was asked for** the same day: `appshapes.com` proven by a TXT record at the domain, which has to stay; legal
+  name AppShapes; case CASE-F2FDA784 under Help and appeals. A person at Anthropic decides.
+- **Two more findings show when a branch is validated**, on every branch: the script that the validator cannot follow,
+  which "a Verified organization can also leave", and the name `appshapes`, which resembles the connector `shapes`.
+  Verified is said to allow names that use one's own brand.
+- **Notes, which refuse nothing yet**: a hook has to name its interpreter in `command`, and the file's name has to end as
+  that interpreter's files do. Both are met since ADR 0004. Nine throwaway branches (`646-allowed-tools-a` to `-i`, deleted
+  the same day) measured this and the `allowed-tools` line; the validator saves nothing.
+- **How pushes arrive.** A scheduled check looks about every 6 hours. The push webhook of 2026-10-01 is still active and
+  is answered 200, and it can no longer be set up again.
+- **One appeal of the refusal is open** until 2027-06-27, and was not used.
+
+## State until 2026-10-22
 
 **Approved and published on 2026-10-01** (corrected 2026-10-22: this page stopped at "Scanning" because
 nothing was pushed while the version was under review). A reviewer approved 0.4.2 at `783e8e0`, and the portal
-showed Published, version Serving. Auto-publish is on: a push to `master` that passes the scan goes live, and
-one that draws a hold waits for a reviewer. At 09:16 UTC on 2026-10-22, about an hour after the 0.5.0 push,
+showed Published, version Serving. Auto-publish was taken to be on: a push to `master` that
+passes the scan goes live, and one that draws a hold waits for a reviewer (wrong, see the section above). At 09:16 UTC on 2026-10-22, about an hour after the 0.5.0 push,
 the directory's catalog (`claude plugin marketplace update anthropic-plugin-directory`) still served 0.4.2,
 at reviewed commit `573d266`.
 

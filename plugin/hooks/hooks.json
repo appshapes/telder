@@ -6,8 +6,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/tldr-hook",
-            "args": [],
+            "command": "python3",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/tldr-hook.py"],
             "timeout": 130,
             "statusMessage": "Writing the TL;DR"
           }

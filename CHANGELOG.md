@@ -9,7 +9,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 **Who must act**
 
-- **User:** nothing.
+- **User:** nothing, unless your own permission settings name the script's file, `tldr-hook`. Then write `tldr-hook.py`
+  there after the update ("The hook names `python3` as its program, and the script's file is `tldr-hook.py`").
+
+### Changed
+
+- **`/tldr` no longer carries a line that was meant to approve its own command.** Anthropic's plugin directory refuses
+  a skill that pre-approves a Python script, so the line is gone. Nothing changes for you: the line did not match the
+  command as the skill writes it (measured on versions from 2.1.285 to 2.1.358). In auto mode Claude Code's own check
+  decides, and it let the command run in every run we made, before and after. In the modes that ask, Claude Code asked
+  you before `/tldr` ran the plugin's script, and asks still. The automatic summaries never ask.
+- **The hook names `python3` as its program, and the script's file is `tldr-hook.py`.** The plugin directory asks for
+  both. What you see is the same: the script always ran under the `python3` on your `PATH`, and without one a reply is
+  shown with no summary, as before. If you wrote a permission rule of your own that names the script's file, write the
+  new name in it.
 
 ## [0.7.1] — 2026-12-27
 

@@ -8,7 +8,6 @@ description: >-
   said, asks what the summaries follow, or asks to stop or start them.
 user-invocable: true
 argument-hint: "[instructions | off | on | status]"
-allowed-tools: Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/tldr-hook:*)
 ---
 
 # tldr
@@ -22,7 +21,7 @@ follow, in layers, each under a line saying where it comes from: the plugin's ow
 option, the user's `instructions_file`, the project's `.telder.md`, and the fixed format rules.
 
 ```
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/tldr-hook" instructions --project-dir "${CLAUDE_PROJECT_DIR}" --instructions-file "${user_config.instructions_file}" --mode "${user_config.instructions_mode}" --max-points "${user_config.max_points}" --instructions-stdin <<'TLDR_EOF'
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/tldr-hook.py" instructions --project-dir "${CLAUDE_PROJECT_DIR}" --instructions-file "${user_config.instructions_file}" --mode "${user_config.instructions_mode}" --max-points "${user_config.max_points}" --instructions-stdin <<'TLDR_EOF'
 ${user_config.instructions}
 TLDR_EOF
 ```
@@ -55,7 +54,7 @@ Run also exactly this command. Its one line of output is the heading: the headin
 and time.
 
 ```
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/tldr-hook" heading --heading "${user_config.heading}"
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/tldr-hook.py" heading --heading "${user_config.heading}"
 ```
 
 Write the TL;DR of your previous reply yourself, in the chat, following the printed instructions exactly: the
@@ -73,9 +72,9 @@ the plugin (`/plugin`, then `telder`), and a `.telder.md` file at the project ro
 Run exactly one of these commands, then relay its one line of output:
 
 ```
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/tldr-hook" off --data-dir "${CLAUDE_PLUGIN_DATA}"
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/tldr-hook" on --data-dir "${CLAUDE_PLUGIN_DATA}"
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/tldr-hook" status --data-dir "${CLAUDE_PLUGIN_DATA}"
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/tldr-hook.py" off --data-dir "${CLAUDE_PLUGIN_DATA}"
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/tldr-hook.py" on --data-dir "${CLAUDE_PLUGIN_DATA}"
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/tldr-hook.py" status --data-dir "${CLAUDE_PLUGIN_DATA}"
 ```
 
 `off` stops every session on this machine from adding a TL;DR until `on`; it does not need a restart. Any other

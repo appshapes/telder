@@ -11,7 +11,7 @@
 
 ## Change the script
 
-1. One file, `plugin/scripts/tldr-hook`, Python 3 standard library, launched in exec form; stdout carries the
+1. One file, `plugin/scripts/tldr-hook.py`, Python 3 standard library, launched in exec form; stdout carries the
    hook's JSON reply and nothing else.
 2. The nested `claude -p` runs with an argument array and the hook's own environment stripped by prefix; never
    `--bare`, never a copy of the environment.
@@ -34,6 +34,7 @@ Details: [Change an option](options.md).
 1. `plugin/README.md` is what the directory shows, and its privacy section is what `privacyPolicyUrl` names;
    when the script reads, writes, sends or runs something new, that section changes in the same commit.
 2. Never a dollar sign in it, never the icon's file name; links in it are absolute.
+3. No skill's `allowed-tools` names the plugin's script: the directory refuses it, and so does `make plugin-check`.
 
 Details: [Change the listing](listing.md).
 

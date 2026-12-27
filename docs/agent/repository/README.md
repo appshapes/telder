@@ -56,9 +56,10 @@ Details: [Documentation](documentation.md).
 
 ## Respect the directory
 
-1. Every push to `master` is a new version for Anthropic's directory, which scans it.
+1. Every push to `master` is a new version for Anthropic's directory, which checks it; an approved one is served only
+   after Publish is pressed in the portal.
 2. `plugin/README.md` is the listing and the privacy statement: a new read, write, send or run changes it in the
    same commit; never a dollar sign in it, never the icon's file name.
-3. The name `telder` is permanent.
+3. The name `telder` is permanent, and no skill's `allowed-tools` names the plugin's script.
 
 Details: [The directory](directory.md).
