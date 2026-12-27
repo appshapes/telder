@@ -94,7 +94,9 @@ check).
    `<number>.`), which step 6 removes: nothing may depend on a path there, and what has to outlast the work item
    (a check worth running again, a document a person will read) becomes a test, a script or a page as part of
    the work, so that step 5 commits it. Write the work item's entry under `## [Unreleased]` in `CHANGELOG.md`
-   when the user would see the change (none for a change that ships nothing, such as a repository skill), and
+   when the user would see the change (none for a change that ships nothing, such as a repository skill), change the
+   `**User:**` line above the entries when the entry asks something of the user or changes something under them (the
+   documentation rule file), and
    append its lines to `.context/plans/handoff-2026-09-30.md`, as part of the work, not after it. Work found on the
    way that is not this work item's is not built here: it is a work item of its own, `brigade work-item add --tag
    telder --project Telder` with the title on stdin, under its roadmap item where one fits (the conventions rule file,

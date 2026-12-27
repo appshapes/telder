@@ -34,4 +34,5 @@ only when it cannot tell what a side meant.
   `plugin/` passes the whole gate first ([Change the listing](../change/listing.md)).
 - **Documentation** moves with the change: a changed procedure changes its leaf and its TL;DR; a new `make`
   help line runs `make docs-generate`; a new option gets its row on two pages; a change the user sees gets
-  its `[Unreleased]` entry ([Documentation](../documentation/README.md)).
+  its `[Unreleased]` entry, and one that asks something of the user or changes something under them also changes the
+  `**User:**` line above the entries ([Documentation](../documentation/README.md)).

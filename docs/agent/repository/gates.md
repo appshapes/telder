@@ -15,7 +15,8 @@
   step of `release.yml`. Its rules are in [documentation.md](documentation.md). A release with no
   `## [<version>]` changelog section does not leave the developer's machine.
 - **Releases.** `make release version=X.Y.Z work_item=<n>` (`card=<n>` is still accepted) bumps
-  `plugin/.claude-plugin/plugin.json`, moves the `[Unreleased]` section of `CHANGELOG.md` under the new version,
+  `plugin/.claude-plugin/plugin.json`, moves the `[Unreleased]` section of `CHANGELOG.md` under the new version
+  (refused when it holds no entry beside its "Who must act" lines, [documentation.md](documentation.md)),
   commits through the push chain, tags `vX.Y.Z` and pushes the tag; `release.yml` then publishes the GitHub
   release with that changelog section as its notes. A published tag is never moved: bump the patch version
   instead. A tree that has never been released carries `0.0.0`, which the script refuses to release. A release ends

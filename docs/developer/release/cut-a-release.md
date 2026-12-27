@@ -9,10 +9,13 @@ make release version=0.8.0 work_item=272     # on a clean master, gh logged in
 0. **Preconditions**: a `MAJOR.MINOR.PATCH` version without the `v` (`0.0.0` is the pre-release sentinel and is
    refused), a work item's number (`work_item=<n>`; `card=<n>` is still accepted), the repository root, a clean
    tree (untracked files included: step 3 stages everything), `master`, no local tag `v<v>`, a `## [Unreleased]`
-   section in `CHANGELOG.md` that holds a line (a release says what changed), `make docs-check` green, then
-   `git pull --no-edit`.
+   section in `CHANGELOG.md` that holds an entry (a release says what changed; the "Who must act" lines and a bare
+   heading are none), `make docs-check` green, then `git pull --no-edit`. Read the `**User:**` line against the
+   section's entries first: the release notes begin with it, and no check does this for you
+   ([Documentation](../../agent/repository/documentation.md), "A changelog section opens with who must act").
 1. **Bump the pin**: `plugin/.claude-plugin/plugin.json` › `version`.
-2. **The changelog**: `## [Unreleased]` becomes `## [<v>] — <today>` under a fresh `## [Unreleased]`.
+2. **The changelog**: `## [Unreleased]` becomes `## [<v>] — <today>` with its lines and entries, under a fresh
+   `## [Unreleased]` that opens with `**Who must act**` and `**User:** nothing.`
 3. **Commit**: `make push message="<work item>: Release <v>"`, which pulls, runs the tests with the documentation
    gate (the new pin now needs its `## [<v>]` section, which step 2 wrote), runs `plugin-check`, commits and
    pushes.
@@ -22,7 +25,7 @@ make release version=0.8.0 work_item=272     # on a clean master, gh logged in
 
 `release.yml` then checks that the tag is not already published (GitHub delivers a tag push at least once), guards
 that the manifest pins the tag, takes the tag's changelog section with `scripts/ci/release-notes.sh` (which refuses
-an empty one) and runs `make docs-check`, and publishes the GitHub release with the section as its notes:
+one with no entry) and runs `make docs-check`, and publishes the GitHub release with the section as its notes:
 `--latest` for a plain version, `--prerelease` for one with a hyphen. There are no binaries: the release is the
 tag.
 

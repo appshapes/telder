@@ -20,6 +20,20 @@ The documentation is one tree for humans and one for agents (card 127,
   `.context/plans/`, the ADRs under `docs/decisions/` (below), and the generated
   `docs/developer/reference/make-targets.md`. A directory under a persona that holds reference pages rather than
   a topic is registered in the gate's `REFERENCE_DIRS`.
+- **A changelog section opens with who must act** (work item 653, the owner's word of 2026-12-27; Brigade's rule, its
+  work item 396: a rule, and no check of `make docs-check`). In `CHANGELOG.md`, the first lines under
+  `## [Unreleased]`, and so under every `## [<version>]` after 0.7.0, are `**Who must act**` and one bullet,
+  `**User:**`. It says what a user has to do when the release reaches them, or `nothing`: who exactly (an install from
+  the directory or from the repository's marketplace, which option), what, before or after the update, by which date
+  when one applies, and the entry or the page that has the detail. It holds what must be done and what changes under
+  someone unless they act, and never what a release merely offers, which stays in its entries. A change whose entry
+  asks something of the user or changes something under them changes that line in the same commit. It stays one bullet
+  when several entries do, and names each of them; a line that reads `nothing` says that none does. A developer and an
+  agent have their own trees and no line. The lines are read outside the file, because the GitHub release's notes are
+  the section and so begin with them. So a link in them is absolute, under
+  `https://github.com/appshapes/telder/blob/master/`, and they name an entry by its title and never by a work item's
+  number. `make release` opens the new `## [Unreleased]` with them, reading `nothing`, and refuses a section that
+  holds no entry beside them. The sections of the releases before have none and are given none.
 - **A decision is an ADR** (ADR 0001, work items 302 and 310): one file `docs/decisions/NNNN-short-title.md`,
   copied from `0000-template.md`, with the next number, listed in `docs/decisions/README.md`, in the same change
   as the code, the rule or the page it explains. Its Status is `Accepted`, `Accepted; superseded in part by NNNN`,

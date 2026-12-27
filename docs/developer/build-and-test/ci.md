@@ -21,7 +21,7 @@ release exists, because GitHub delivers a push event at least once.
 
 The scripts the workflows run live in `scripts/ci/`: `plugin-check.sh` and `no-secrets.sh` (`make plugin-check`),
 `docscheck.py` (`make docs-check`), `release-notes.sh` (the changelog section for a version, which `release.yml`
-turns into the release notes and which refuses an empty section). `scripts/release-prep.sh` is the release
+turns into the release notes and which refuses a section with no entry). `scripts/release-prep.sh` is the release
 sequence `make release` runs on the developer's machine ([Cut a release](../release/cut-a-release.md)).
 
 Not ported from Brigade, on purpose: the agentic loop and the release-notes email, which need secrets and

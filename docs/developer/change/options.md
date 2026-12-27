@@ -16,7 +16,8 @@ none of those variables. It lives in these places, and a change touches each:
 5. **The options page**, `docs/user/configure/options.md`, and **the listing**, `plugin/README.md` › Options:
    the same table in both, so the default appears in three places with the manifest. `make docs-check` fails
    when either page lacks an option the manifest declares.
-6. **The changelog**, `[Unreleased]`: a new option or a changed default is a change the user sees.
+6. **The changelog**, `[Unreleased]`: a new option or a changed default is a change the user sees. A changed
+   default, and an option that is renamed or gone, is also said in the `**User:**` line above the entries.
 
 Keep the count honest where it is written: the User tree and the listing say "eight options"; a ninth changes
 those sentences. The listing is scanned by the directory at every push, so a new option's description there

@@ -22,6 +22,8 @@ Details: [Update right now](update-now.md).
 
 1. `CHANGELOG.md` has a section per release, written for the person who uses the plugin: what you see, what to
    type, what leaves your machine.
-2. The GitHub release of each tag carries the same section as its notes.
+2. From the release after 0.7.0 on, a section opens with "Who must act": the User line says what you have to do when
+   that release reaches you, or `nothing`.
+3. The GitHub release of each tag carries the same section as its notes.
 
 Details: [CHANGELOG.md](../../../CHANGELOG.md).

@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+**Who must act**
+
+- **User:** nothing.
+
 ### Changed
 
 - **The documentation is one tree per reader** (card 127). `README.md` names three personas — User, Developer,

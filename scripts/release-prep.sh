@@ -7,10 +7,11 @@
 # release and release.yml publishes it with the changelog section as its notes.
 #
 #   preconditions   a MAJOR.MINOR.PATCH version, a work item's number, the repository root, a clean tree, master, a
-#                   non-empty Unreleased section, the documentation gate green (make docs-check)
+#                   Unreleased section with an entry, the documentation gate green (make docs-check)
 #   1  bump the pin        plugin/.claude-plugin/plugin.json "version"
 #   2  the changelog       CHANGELOG.md: rename `## [Unreleased]` to `## [<v>] — <today>` under a fresh
-#                          `## [Unreleased]`; refuse an empty Unreleased section (a release says what changed)
+#                          `## [Unreleased]` that opens with who must act, reading `nothing` (work item 653);
+#                          refuse an Unreleased section with no entry (a release says what changed)
 #   3  commit              make push message="<work item>: Release <v>"
 #   4  tag                 git tag -a v<v> && git push origin v<v>  ->  release.yml publishes the GitHub release
 #   5  the board           printed, never run: whoever cut the release writes it on the Brigade Board, which closes the
@@ -81,9 +82,9 @@ branch=$(git branch --show-current)
 git tag -l "v$v" | grep -q . && die "tag v$v already exists locally"
 
 grep -q '^## \[Unreleased\]' "$changelog" || die "$changelog has no '## [Unreleased]' section"
-# The Unreleased section is everything between its heading and the next '## [' heading; it must hold a line.
-unreleased=$(awk '/^## \[Unreleased\]/ {on=1; next} /^## \[/ {on=0} on' "$changelog" | grep -c '[^[:space:]]' || true)
-[ "$unreleased" -gt 0 ] || die "$changelog's Unreleased section is empty: a release says what changed"
+# The section must hold an entry beside the "Who must act" lines, which step 2 writes into every new one; what counts
+# as an entry is release-notes.sh's to say, which release.yml asks too.
+"$(dirname "$0")/ci/release-notes.sh" Unreleased >/dev/null 2>&1 || die "$changelog's Unreleased section has no entry: a release says what changed"
 
 # The documentation gate (card 127): a release ships with its pages. Step 3's `make push` runs it again, through
 # `make test`, against the bumped pin and the renamed changelog section.
@@ -105,7 +106,10 @@ say "1. pinned $plugin_json to $v"
 # ---- 2. the changelog -------------------------------------------------------------------------------------------
 today=$(date +%Y-%m-%d)
 awk -v v="$v" -v d="$today" '
-  /^## \[Unreleased\]/ && !done { print "## [Unreleased]"; print ""; print "## [" v "] — " d; done=1; next }
+  /^## \[Unreleased\]/ && !done {
+    print "## [Unreleased]"; print ""; print "**Who must act**"; print ""; print "- **User:** nothing."; print ""
+    print "## [" v "] — " d; done=1; next
+  }
   { print }
 ' "$changelog" > "$changelog.new" && mv "$changelog.new" "$changelog"
 grep -q "^## \[$v\] — $today" "$changelog" || die "the changelog rename did not take"

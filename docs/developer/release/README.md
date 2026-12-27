@@ -12,8 +12,8 @@ and by Anthropic's directory once it has reviewed the push.
 
 ## Cut a release
 
-1. Write the `[Unreleased]` section of `CHANGELOG.md`; `make docs-check` must pass. A patch for a fix, a minor
-   for a feature; `1.0.0` not yet.
+1. Write the `[Unreleased]` section of `CHANGELOG.md`, which opens with who must act, and read that line against its
+   entries; `make docs-check` must pass. A patch for a fix, a minor for a feature; `1.0.0` not yet.
 2. `make release version=<v> work_item=<n>` on a clean `master` with `gh` logged in: pins the manifest, renames the
    section, commits `<n>: Release <v>` through `make push`, tags `v<v>`, pushes the tag.
 3. `release.yml` guards and publishes; `gh run list --workflow release.yml` watches it. Comment the work item
