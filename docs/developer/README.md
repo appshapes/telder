@@ -34,7 +34,7 @@ scanner. [Change](change/README.md) has each surface.
 ## Release
 
 `make release version=<v> work_item=<n>` pins, renames the changelog section, commits and tags; the workflow
-publishes. [Release](release/README.md) includes the recovery path.
+publishes. [Release](release/README.md) includes the recovery path and the step on the board.
 
 ## Contribute
 

@@ -18,7 +18,9 @@
   `plugin/.claude-plugin/plugin.json`, moves the `[Unreleased]` section of `CHANGELOG.md` under the new version,
   commits through the push chain, tags `vX.Y.Z` and pushes the tag; `release.yml` then publishes the GitHub
   release with that changelog section as its notes. A published tag is never moved: bump the patch version
-  instead. A tree that has never been released carries `0.0.0`, which the script refuses to release.
+  instead. A tree that has never been released carries `0.0.0`, which the script refuses to release. A release ends
+  on the board, by hand: the script prints that step last and needs no `brigade` ([conventions.md](conventions.md),
+  "A release is written on the board").
 - **The dev loop** is `make plugin-dev` (a fresh Claude Code with `--plugin-dir ./plugin`, outside this
   session's environment: run it from your own terminal, never from inside a session);
   `make plugin-dev opts='{"model":"claude-sonnet-5-5"}'` passes options. `make hook-smoke` runs the script once

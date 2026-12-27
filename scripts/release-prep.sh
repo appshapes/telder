@@ -1,6 +1,6 @@
 #!/bin/sh
 # usage: work_item=<n> scripts/release-prep.sh <version>          (run by `make release version=0.1.0 work_item=<n>`)
-#        DRY_RUN=1 work_item=<n> scripts/release-prep.sh <version>  -- steps 1-2 for real, then stop and PRINT 3-4
+#        DRY_RUN=1 work_item=<n> scripts/release-prep.sh <version>  -- steps 1-2 for real, then stop and PRINT 3-5
 #        card=<n> is still accepted in place of work_item=<n>
 #
 # The release sequence, ported from appshapes/brigade and cut down: no binaries, no checksums, so the tag is the
@@ -13,6 +13,9 @@
 #                          `## [Unreleased]`; refuse an empty Unreleased section (a release says what changed)
 #   3  commit              make push message="<work item>: Release <v>"
 #   4  tag                 git tag -a v<v> && git push origin v<v>  ->  release.yml publishes the GitHub release
+#   5  the board           printed, never run: whoever cut the release writes it on the Brigade Board, which closes the
+#                          finished work (ADR 0002). Which work a release carries is read from landing comments, and
+#                          this script needs no `brigade`
 #
 # A PUBLISHED tag is never rewritten: bump the patch version instead. A tag that release.yml refused (version
 # mismatch) is deleted with `git tag -d v<v> && git push --delete origin v<v>` before the next attempt.
@@ -20,6 +23,19 @@ set -eu
 
 die() { printf 'release-prep: %s\n' "$1" >&2; exit 1; }
 say() { printf 'release-prep: %s\n' "$1"; }
+# The board's step, the last thing a release prints. The page holds the whole of it: the order, and what is the owner's.
+board_step() {
+  say "  5. by hand, once release.yml is green and work item $work_item is in Done, write the release on the board"
+  say "     (docs/developer/release/cut-a-release.md#write-the-release-on-the-board), one command at a time:"
+  say "       brigade release add Telder $v                    (unless 'brigade release Telder' has it)"
+  say "       brigade work-item list --list done --tag telder"
+  say "       brigade work-item release <n> Telder $v          (each one whose work is in the tag v$v, $work_item too)"
+  say "       brigade release publish Telder $v"
+  say "       brigade work-item close <n> done                    (each one whose landing comment says nothing ships)"
+  say "       brigade roadmap --project Telder"
+  say "       brigade work-item close <roadmap item> done         (each one to settle, when all work under it is closed or out"
+  say "                                                            and no part of its goal is without a work item)"
+}
 
 plugin_json=plugin/.claude-plugin/plugin.json
 changelog=CHANGELOG.md
@@ -99,6 +115,7 @@ if [ "$dry_run" = 1 ]; then
   say "DRY_RUN=1: stopping before the commit. A real run would now:"
   say "  3. make push message=\"$work_item: Release $v\""
   say "  4. git tag -a v$v -m v$v && git push origin v$v"
+  board_step
   exit 0
 fi
 
@@ -110,3 +127,5 @@ say "3. committed and pushed the release commit"
 git tag -a "v$v" -m "v$v"
 git push origin "v$v"
 say "4. pushed v$v; release.yml now publishes the GitHub release with the changelog section as its notes"
+say "What is left:"
+board_step

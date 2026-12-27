@@ -18,5 +18,8 @@ and by Anthropic's directory once it has reviewed the push.
    section, commits `<n>: Release <v>` through `make push`, tags `v<v>`, pushes the tag.
 3. `release.yml` guards and publishes; `gh run list --workflow release.yml` watches it. Comment the work item
    with the version and move it to Done.
+4. Write the release on the board: `brigade release publish Telder <v>`, after the work it carries is named for it;
+   then close the Done work that ships nothing, and each roadmap item whose work has all ended, when no part of its
+   goal is without a work item.
 
 Details: [Cut a release](cut-a-release.md).

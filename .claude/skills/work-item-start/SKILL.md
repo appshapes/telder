@@ -40,6 +40,7 @@ text:
 brigade work-item show <number>             # the whole work item: fields, description, comments, history
 brigade work-item assign <number> --mine
 brigade work-item tag <number> <its tags> telder   # sets exactly these tags: repeat the ones it has
+brigade work-item project <number> Telder   # when `show` names no project
 brigade work-item move <number> doing       # or done; a list by its key or its name
 brigade work-item comment <number> <<'EOF'
 <the comment>
@@ -59,7 +60,8 @@ check).
    member, is not this session's to take without a word: say what you found and ask the user whether to go on.
    Read what it points at (a plan or a record in `.context/plans/`, a changelog section, a page of `docs/`) where
    its words are not enough. Then **take it**: `brigade work-item assign <number> --mine`, then `brigade
-   work-item move <number> doing`, and give it the tag `telder` if it lacks it. Set this session's roster line:
+   work-item move <number> doing`, and give it the tag `telder` and the project Telder if it lacks them.
+   Set this session's roster line:
    `brigade doing` with one sentence naming the work item. Name the session after it: `brigade rename <<'EOF'`,
    then `<number>-<slug>`, the slug being the title in lowercase with apostrophes dropped and every other run of
    characters that are not letters or digits made one hyphen, cut at a hyphen to at most 35 characters, then
@@ -69,7 +71,10 @@ check).
    the repository (the script `plugin/scripts/tldr-hook`, a skill under `plugin/skills/`, the manifest and its
    options, the listing `plugin/README.md`, the gates under `scripts/`, the documentation), whether it changes
    what the plugin ships and so ends in a release, and at which version (a patch for a fix, a minor for a
-   feature: the release page's rule), what is decided for now and what is still to confirm. Then interact with
+   feature: the release page's rule), what is decided for now and what is still to confirm. What `show` printed under
+   "what it has to satisfy", the requirements and what is out of scope, is part of what it asks for. A change to
+   what the plugin does that a requirement's words no longer fit is said here, and the requirement changes only at
+   the owner's word. Then interact with
    the user only where it is necessary: a reading of the work item that would lead to materially different work,
    a departure from the work item or from a rule file `CLAUDE.md` imports (a new file under `plugin/`, a change to
    the nested call or to the hook's event, a new thing the script reads, writes, sends or runs, which changes the
@@ -90,7 +95,10 @@ check).
    (a check worth running again, a document a person will read) becomes a test, a script or a page as part of
    the work, so that step 5 commits it. Write the work item's entry under `## [Unreleased]` in `CHANGELOG.md`
    when the user would see the change (none for a change that ships nothing, such as a repository skill), and
-   append its lines to `.context/plans/handoff-2026-09-30.md`, as part of the work, not after it.
+   append its lines to `.context/plans/handoff-2026-09-30.md`, as part of the work, not after it. Work found on the
+   way that is not this work item's is not built here: it is a work item of its own, `brigade work-item add --tag
+   telder --project Telder` with the title on stdin, under its roadmap item where one fits (the conventions rule file,
+   "The project Telder"), and the report names it.
 4. **Prove it working.** Run the acceptance gate, `make test lint plugin-check plugin-validate docs-check`, and
    shellcheck 0.9.0 in Docker as well as the local one for a shell file (the gates rule file has the command).
    Then hold every done criterion of the work item against the running thing: a change to the script or the
@@ -110,7 +118,9 @@ check).
    own time. **When the work changes what the plugin ships** (anything under `plugin/`), it is shipped only by a
    release, and the release is this work item's, at the version step 2 named:
    `make release version=<v> work_item=<number>` on a clean `master` with `gh` logged in, then
-   `gh run list --workflow release.yml` until the release run is green. Work that ships nothing (a page, a gate, a
+   `gh run list --workflow release.yml` until the release run is green. The board's step that `make release` prints
+   at its end waits for step 7: the board refuses to publish a release while the work named for it is not in Done.
+   Work that ships nothing (a page, a gate, a
    repository skill) is shipped when it is on `master` with CI green.
 6. **Clear the scratch.** A work item's working files end with it (the conventions rule file, "Scratch ends with
    its work item"). When the work is finished and nothing of it is still open, remove the scratch this session
@@ -140,18 +150,25 @@ check).
      another form: the files stay.
 7. **Land it on the work item**: the landing comment first, `brigade work-item comment <number>` with the text on
    stdin, saying where the work landed (the commits, and the version, tag and release run when there is one),
+   that the release `<version>` carries the work, that the next release does, or that nothing ships (a release reads
+   this to know what it carries and what to close),
    what changed, every existing file touched and why, how each done criterion was checked, what of the scratch
    was kept and why, and what is still open and who owns it. A comment holds at most 4,000 characters
    (`too_long`): say it in fewer words, and leave the long account to the hand-off or a record page under
    `.context/plans/`, which the comment can name. No secrets, no addresses, no local paths, and no
    `Session stamp:` line: the board records the member and the session of every comment itself. Then
-   `brigade work-item move <number> done`. Do not close it: `brigade work-item close` takes it off the board's
-   lists, and closing is the owner's word. When a done criterion is not met, it stays in Doing, and the comment
+   `brigade work-item move <number> done`. Do not close it: a release does (the conventions rule file, "A release is
+   written on the board"). When this work item cut one, write it on the board now, by "Write the release on the board"
+   in `docs/developer/release/cut-a-release.md`. A question that a `brigade` command prints about a requirement
+   goes to the owner as it stands, and holds nothing up ("The project Telder" in the same rule file). So does the
+   question whether a roadmap item has ended, except while a release is written on the board: that section says when
+   the release closes one.
+   When a done criterion is not met, it stays in Doing, and the comment
    says what is open and whose it is. Leave the checkout ready for the next session: on `master`, up to date
    (`make pull` reports nothing new), `git status` clean, and the roster line changed to say the work item is in
    Done.
 8. **Report**: the commit or commits, CI's state on them, the release when there is one, the work item's list,
-   and what was left open.
+   what was left open, and the board's questions for the owner.
 
 **Blocked** is a state to write down: when the work cannot go on without someone, comment on the work item with
 what is needed and from whom, tell the user, and leave it in Doing.

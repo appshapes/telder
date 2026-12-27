@@ -9,6 +9,7 @@ agent follows are in [documentation.md](../agent/repository/documentation.md) an
 ## The decisions
 
 - [0001. Record decisions as ADRs in the repository](0001-record-decisions-as-adrs.md)
+- [0002. Close finished work with a release, and write the release on the board](0002-close-finished-work-with-a-release.md)
 
 ## Record a decision
 

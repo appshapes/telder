@@ -2,21 +2,28 @@
 
 Telder's work is on the Brigade Board of the team `appshapes`, which the team's repositories share with one
 sequence of numbers (since 2026-11-13). A work item's number is the commit prefix, and a Telder work item carries
-the tag `telder`. The board is a folder that Brigade's file sync keeps on every member's machine, so it needs the
+the tag `telder` and is in the project Telder.
+The board is a folder that Brigade's file sync keeps on every member's machine, so it needs the
 Brigade plugin in this checkout, joined to the team ([Set up a clone](../setup/clone-and-tools.md)).
 
 ```sh
 brigade work-item list                        # the board by list: Wanting (intake), Doing, Done
 brigade work-item show 272                    # one work item: description, comments, history
-brigade work-item add --tag telder <<'EOF'    # a new one, in Wanting
+brigade work-item add --tag telder --project Telder <<'EOF'    # a new one, in Wanting
 <the title, on one line>
 
 <what is asked, and how to tell it is done>
 EOF
+brigade roadmap put <n> <roadmap item>        # under the roadmap item it belongs to, where one fits
+brigade work-item serves <n> Telder <label>   # the requirement it is for, where its roadmap item does not say it
 ```
 
 In Claude Code, `/brigade:work-item` does the same in words (`/brigade:work-item 272`), and moves, assigns,
 comments on, tags and edits one; `tag` sets exactly the tags given, so name the ones a work item has as well.
+
+**What Telder must do** is the project's page, `brigade project show Telder`: its requirements, what is out of scope
+and its roadmap. Which of it holds, and any change to a requirement's words, is the owner's to say: the rule is "The
+project Telder" in the agent's [Conventions](../../agent/repository/conventions.md).
 
 **`/work-item-start <number> [<collaborator session>]`** takes a work item from reading it to Done on its own,
 asking you only where the work item leaves a real choice: it reads the work item, assigns it to you and moves it
@@ -30,8 +37,11 @@ repository it replaces the Brigade plugin's `/brigade:work-item-start`, which kn
 
 **When a work item is finished.** Its done criteria are met and shipped (released, or on `master` with CI green
 when no release carries it; a research or decision work item when its answer is on it) and nothing on it is open.
-Then it gets a comment saying what shipped (the commits, the version and the release run) and moves to Done,
-without being asked. It is never closed: closing is the owner's. When something is still open, the comment says
+Then it gets a comment saying what shipped (the commits, the version and the release run) and that the release
+`<version>` or the next one carries it, or that nothing ships, and it moves to Done, without being asked. Done is
+not closed: the next release closes it
+([Write the release on the board](../release/cut-a-release.md#write-the-release-on-the-board)). When something is
+still open, the comment says
 what and whose, and it stays in Doing. Never put a secret, a credential, a recipient's address or a customer's
 name on a work item: the board is on every member's machine.
 
@@ -42,7 +52,7 @@ stays as it is; no card is open there, and a number of that time can name anothe
 
 ```
 1.  /work-item-start 272              read, take, agree the scope, build, prove, review, push, CI, release,
-                                      clear the scratch, comment, Done
+                                      clear the scratch, comment, Done, the release on the board
 ```
 
 By hand, the same cycle:
@@ -54,7 +64,8 @@ By hand, the same cycle:
 4.  /commit 272                       commit and push to master; watch ci.yml
 5.  make release version=<v> work_item=272   when the change is under plugin/
 6.  remove the work item's scratch    when every criterion is met and shipped, and nothing on it is open
-7.  comment, move to Done             what shipped, and what of the scratch was kept
+7.  comment, move to Done             what shipped, in which release, and what of the scratch was kept
+8.  write the release on the board    after a release: publish it there, and close what it finished
 ```
 
 Step 3 runs in your own terminal, because a Claude Code session cannot start another one inside itself with a

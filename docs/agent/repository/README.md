@@ -21,9 +21,10 @@ one subject and is the only place its rules live.
    never aborted, never handed back unless a side's intent cannot be told.
 3. Plans in `.context/plans/`, scratch in `.ignored/`; `handoff-2026-09-30.md` is the state, `telder-build-2026-09-30.md` the record.
 4. A work item's scratch is named for its number and removed when it lands; nothing depends on a path in `.ignored/`.
-5. Work items are on the team's Brigade Board, tagged `telder`; `/work-item-start <n>` takes one to Done when it is
-   shipped and nothing on it is open, unasked; never closed.
-6. Telder is the product, `telder` the plugin; `/tldr` and `/telder:update` its skills; the script keeps the old spelling.
+5. Work items are on the team's Brigade Board, tagged `telder`, in the project Telder; `/work-item-start <n>` takes one
+   to Done when it is shipped and nothing on it is open, unasked. A release closes it, not the session that finished it.
+6. `brigade project show Telder` is what Telder must do; what holds is the owner's to say.
+7. Telder is the product, `telder` the plugin; `/tldr` and `/telder:update` its skills; the script keeps the old spelling.
 
 Details: [Conventions](conventions.md).
 
@@ -40,7 +41,7 @@ Details: [Invariants](invariants.md).
 
 1. `make test lint plugin-check plugin-validate docs-check` before pushing anything under `plugin/`.
 2. shellcheck 0.9.0 through Docker as well as the local one before pushing a shell file.
-3. `make release version=X.Y.Z work_item=<n>`; a published tag is never moved.
+3. `make release version=X.Y.Z work_item=<n>`, then the board's step it prints; a published tag is never moved.
 
 Details: [Gates](gates.md).
 

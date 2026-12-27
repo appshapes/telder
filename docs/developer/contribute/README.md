@@ -19,12 +19,13 @@ Details: [Commit and push](commits.md).
 ## Take a work item
 
 1. The number in a commit message is a work item of the team's Brigade Board, tagged `telder`:
-   `brigade work-item list`, `brigade work-item show <n>`, and `brigade work-item add --tag telder` with the title
-   on stdin.
+   `brigade work-item list`, `brigade work-item show <n>`, and `brigade work-item add --tag telder --project Telder`
+   with the title on stdin.
 2. `/work-item-start <n>` in Claude Code takes one from reading it to Done: taken, scope agreed, built, proven,
    reviewed, on `master` with CI green, released when the plugin changes, its scratch removed, the landing comment.
-3. A work item is finished when shipped and nothing on it is open: then it moves to Done, unasked, and is never
-   closed.
+3. A work item is finished when shipped and nothing on it is open: then it moves to Done, unasked. The next release
+   closes it.
+4. `brigade project show Telder` is what Telder must do. What of it holds is the owner's to say.
 
 Details: [Take a work item](work-items.md).
 

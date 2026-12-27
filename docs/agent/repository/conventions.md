@@ -87,21 +87,47 @@
   not scratch.
 - **Work items.** Telder's work is on the Brigade Board of the team `appshapes`, which the team's repositories
   share with one sequence of numbers (since 2026-11-13, work item 272); a Telder work item carries the tag
-  `telder`. `brigade work-item list` shows the board, `/brigade:work-item <number>` reads or changes one, and
-  `brigade work-item add --tag telder`, the title on stdin, adds one in Wanting. `/work-item-start <number>
+  `telder` and is in the project Telder (the next bullet). `brigade work-item list` shows the board,
+  `/brigade:work-item <number>` reads or changes one, and `brigade work-item add --tag telder --project Telder`,
+  the title on stdin, adds one in Wanting. `/work-item-start <number>
   [<collaborator session>]` takes one from reading it to Done: read, assigned to the user and moved to Doing, the
   scope agreed, built, proven, reviewed, on `master` with CI green, released when it changes what the plugin
   ships, its scratch removed, the landing comment, moved to Done. In this repository it is the way to start a
   work item, not the plugin's `/brigade:work-item-start`, which knows none of these gates. A work item is
   finished when its done criteria are met and shipped (released, or on `master` with CI green when no release
   carries it; a research or decision work item when its answer is on it) and nothing on it is open. Then comment
-  on it with what shipped and move it to Done without being asked. Never close it: closing is the owner's word.
+  on it with what shipped, say in it that the release `<version>` carries the work, that the next release does, or
+  that nothing ships, and move it to Done without being asked. Done is not closed: a release closes it (the bullet
+  on that below).
   A comment carries no `Session stamp:` line, because the board records the member and the session. When
   something is still open, say what it is and leave it in Doing; never report a work item as done without having
   moved it. Never put a secret, a credential, a recipient's address or a customer's name on a work item: the
   board is a folder on every teammate's machine. Numbers in commits and records before 2026-11-13 are cards of
   the AppShapes Trello board, which holds no open card; they are history, and the same number on the board can
   be another piece of work.
+- **The project Telder** on the board (work item 645) says what Telder must do: `brigade project show Telder` prints
+  its requirements (`R1` and on), what is out of scope, and its roadmap. A new work item goes under the roadmap item
+  it belongs to, where one fits (`brigade roadmap put <number> <roadmap item>`), and serves what that serves; where it
+  serves another requirement, or stands under no roadmap item, `brigade work-item serves <number> Telder <label>` says
+  which. **What holds is the owner's to say** (ADR 0002): a session marks and confirms no requirement of its own
+  accord, not even as `still-so`. Every question that a `brigade` command prints about a requirement goes to the owner
+  as it stands, whatever its form: a line that begins `to say:` or `in doubt:`, or what was said ahead of a release
+  and is confirmed by nobody. So does the question whether a roadmap item has ended, when it comes outside a release.
+  The questions of one step go in one message, and neither the work nor a release waits for the answers: the board
+  keeps what nobody has answered. When the owner has answered, a session writes that answer down as the owner's, with
+  the command that the board's question names. A change to what the plugin does that a requirement's words no longer
+  fit is said when the scope is agreed, and the requirement changes only at the owner's word.
+- **A release is written on the board, and closes the finished work** (the owner's rulings of 2026-12-27 on work item
+  645, ADR 0002). A work item stays open in Done until a release of Telder. Whoever cut the release then writes it on
+  the board. The Done work whose landing comment says that this release or the next one carries it, and whose commits
+  are in the release's tag, leaves the lists with it, the release's own work item among it. The Done work whose
+  landing comment says that nothing ships is closed. One that also carries another repository's tag, while part of its
+  work waits on that repository's release, stays. A roadmap item of the project with nothing left on the lists is
+  closed last, once every work item under it is closed or went out with a release. That rests on every part of a goal
+  having a work item under its roadmap item: a session that sees a part with none says so to the owner, and leaves the
+  roadmap item open until the owner has answered. `make release` prints the step at its end and runs none of it; the
+  commands and their order are in [Cut a release](../../developer/release/cut-a-release.md), "Write the release on the
+  board". Outside a release, closing is the owner's word.
 - **Decisions** (ADR 0001; the file's own rules are in [documentation.md](documentation.md)). An ADR is required
   for a change to an invariant in [invariants.md](invariants.md), to what the listing says leaves the user's
   machine (`plugin/README.md`, "What leaves your machine, and where it goes"), and to an option's default, which

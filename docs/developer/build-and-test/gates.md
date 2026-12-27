@@ -10,7 +10,7 @@ step invokes.
 
 | Target | Checks | Needs |
 | --- | --- | --- |
-| `make test` | the hook script compiles; `tests/test_tldr_hook.py` with the nested `claude -p` faked; `tests/test_docscheck.py`, the documentation gate against the tree and against copies with a violation planted | `python3` |
+| `make test` | the hook script compiles; `tests/test_tldr_hook.py` with the nested `claude -p` faked; `tests/test_docscheck.py`, the documentation gate against the tree and against copies with a violation planted; `tests/test_release_prep.py`, the release script against a repository of its own | `python3`, `git` |
 | `make lint` | `shellcheck -s sh` on every shell script under `scripts/` | shellcheck |
 | `make plugin-check` | `scripts/ci/plugin-check.sh`: the `plugin/` file allowlist, the script's mode in git, the version pin, no `bin/` or MCP, exec-form hooks with a timeout each, the script compiles, `sh -n` and shellcheck, every skill reachable by the model, the listing icon's shape, and the two rules for the listing README the directory's scan enforces; then `scripts/ci/no-secrets.sh`, nine credential shapes over every tracked and plugin file | shellcheck |
 | `make plugin-validate` | `claude plugin validate` on the marketplace and, strictly, on the plugin; login-free | `claude` |
