@@ -6,6 +6,7 @@
 | --- | --- |
 | commit and push a change | [Commit and push](#commit-and-push) |
 | read, add or take to Done the work item the work belongs to | [Take a work item](#take-a-work-item) |
+| record a decision, or correct one that is recorded | [Record a decision](#record-a-decision) |
 
 ## Commit and push
 
@@ -26,3 +27,15 @@ Details: [Commit and push](commits.md).
    closed.
 
 Details: [Take a work item](work-items.md).
+
+## Record a decision
+
+1. A decision a newcomer would ask "why" about is an ADR: `docs/decisions/NNNN-short-title.md`, copied from
+   `0000-template.md`, listed in the index, in the same change as what it explains.
+2. While it waits on someone it is a work item tagged `decision`; ask for the owner's ruling with
+   `brigade decision --to <label> --card <work item>`, the question on stdin. A file is never Proposed.
+   A ruling given another way is written down with `brigade decision record <work item> --given-by <label>`.
+3. On `master` an ADR keeps its text: only its Status line changes, or a wrong fact is corrected under a dated
+   `- **Corrected:**` header entry.
+
+Details: [Decisions](../../decisions/README.md).

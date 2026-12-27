@@ -6,7 +6,9 @@ library, because this repository has no Go.
 The documentation is one tree for humans and one for agents. Humans enter at README.md, which names three
 personas; each persona root names its topics; each topic root names its actions with a TL;DR and a Details link;
 the leaves hold the details. Agents enter at CLAUDE.md, whose @imports load the rule files under
-docs/agent/repository/. Nothing here reaches the network, so a site going down is never a red build.
+docs/agent/repository/. A decision is an ADR under docs/decisions/ (the `decisions` check below, work item 310).
+Nothing here reaches the network, so a site going down is never a red build. The one program the gate runs is
+git, to read the ADRs as the default branch has them.
 
 usage: python3 scripts/ci/docscheck.py check       (make docs-check: one finding per line, then the summary; exit 1 on any)
        python3 scripts/ci/docscheck.py generate    (make docs-generate: rewrite the generated reference page)
@@ -17,7 +19,10 @@ tests/test_docscheck.py runs `run` against the repository and against a copy wit
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+from datetime import datetime
 
 # The files and directories the gate knows by name, relative to the root.
 README_FILE = "README.md"
@@ -36,6 +41,14 @@ CONVENTIONS_PAGE = "docs/agent/repository/conventions.md"
 SKILLS_PAGE = "docs/agent/in-a-session/skills.md"
 OPTIONS_PAGE = "docs/user/configure/options.md"
 MAKE_TARGETS_PAGE = "docs/developer/reference/make-targets.md"
+DECISIONS_DIR = "docs/decisions"
+DECISIONS_INDEX = "docs/decisions/README.md"
+DECISIONS_TEMPLATE = "docs/decisions/0000-template.md"
+# The index's section that lists every ADR, and the section of an ADR that never changes.
+DECISIONS_LIST = "The decisions"
+DECISION_HEADING = "## Decision"
+# One git call of the decisions check may take this long: a hang catcher.
+GIT_TIMEOUT = 120
 
 # IF_YOU_WANT_TO is the heading of the navigation table every persona root and topic root carries.
 IF_YOU_WANT_TO = "If you want to"
@@ -73,6 +86,22 @@ TABLE_SEP_RE = re.compile(r"^\s*\|(\s*:?-+:?\s*\|)+\s*$")
 LIST_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
 TARGET_RE = re.compile(r"^([A-Za-z0-9_.-]+):.*##\s*(.*)$")
 VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
+ADR_NAME_RE = re.compile(r"^(\d{4})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$")
+# The Status line of an ADR file. There is no Proposed: a decision that still waits is a work item on the board. An
+# ADR that is superseded in part names every ADR that supersedes a part of it (brigade's ADR 0009): `0006`,
+# `0006 and 0008`, `0006, 0007 and 0008`.
+ADR_STATUS_RE = re.compile(r"^- \*\*Status:\*\* (?:Accepted|Accepted; superseded in part by (\d{4}(?:(?:, \d{4})* and \d{4})?)|Superseded by (\d{4})|Rejected)$")
+ADR_NUMBER_RE = re.compile(r"\d{4}")
+# The other two lines every ADR's header has. The history half never lets them change, so the tree half asks for them.
+ADR_DATE_RE = re.compile(r"^- \*\*Date:\*\* (\d{4}-\d{2}-\d{2})$")
+ADR_SUPERSEDES_RE = re.compile(r"^- \*\*Supersedes:\*\* \S")
+ADR_CORRECTED_RE = re.compile(r"^- \*\*Corrected:\*\* (\d{4}-\d{2}-\d{2}): \S")
+# The loose forms find a header line that means to be one, so that a misspelt Status or Corrected line is named.
+ADR_LOOSE_STATUS_RE = re.compile(r"^\s*[-*]\s*\**\s*status\b", re.I)
+ADR_LOOSE_CORRECTED_RE = re.compile(r"^\s*[-*]\s*\**\s*corrected\b", re.I)
+# A Corrected entry's bold label in a section's body, where it does not belong.
+ADR_STRAY_CORRECTED_RE = re.compile(r"^\s*[-*]\s*\*\*\s*corrected\s*:?\s*\*\*", re.I)
+ADR_TITLE_RE = re.compile(r"^# (\d{4})\. ")
 
 
 class Finding:
@@ -99,10 +128,12 @@ class Summary:
         self.skills = 0
         self.repo_skills = 0
         self.targets = 0
+        self.decisions = 0
 
     def __str__(self):
-        return "%d pages, %d links, %d skills, %d repository skills, %d make targets" % (
-            self.pages, self.links, self.skills, self.repo_skills, self.targets)
+        return "%d pages, %d links, %d skills, %d repository skills, %d make targets, %d %s" % (
+            self.pages, self.links, self.skills, self.repo_skills, self.targets, self.decisions,
+            "ADR" if self.decisions == 1 else "ADRs")
 
 
 # ---------------------------------------------------------------------------
@@ -290,6 +321,110 @@ def imports(line):
 
 # ---------------------------------------------------------------------------
 # the checker
+
+
+# ---------------------------------------------------------------------------
+# decisions: an ADR's text, taken apart into what the rules compare
+
+
+class Adr:
+    """One ADR's text. The header is what stands between the title and the first `## ` heading: one entry per
+    `- ` line, with the indented lines that continue it; any other line there is an entry of its own, so that a
+    change to it is seen."""
+
+    def __init__(self, text):
+        lines = text.replace("\r\n", "\n").split("\n")
+        self.title = lines[0].rstrip(" \t") if lines else ""
+        self.statuses = []   # the header entries that are, or mean to be, a Status line
+        self.corrected = []  # the header's Corrected entries, each whole, in order
+        self.fields = []     # every other header entry, in order
+        self.decision = None  # the body of the Decision section
+        self.stray = []      # lines that mean to be a Corrected entry outside the header
+        i, entries = 1, []
+        while i < len(lines) and not lines[i].startswith("## "):
+            line = lines[i].rstrip(" \t")
+            if line == "":
+                pass
+            elif line.startswith("  ") and entries:
+                entries[-1] += "\n" + line
+            else:
+                entries.append(line)
+            i += 1
+        for e in entries:
+            first = e.split("\n", 1)[0]
+            if ADR_LOOSE_STATUS_RE.match(first):
+                self.statuses.append(e)
+            elif ADR_LOOSE_CORRECTED_RE.match(first):
+                self.corrected.append(e)
+            else:
+                self.fields.append(e)
+        # The sections. A `## ` line inside a fenced code block is not a heading, and nothing inside one is a
+        # Corrected entry.
+        rest = []
+        while i < len(lines):
+            heading = lines[i].rstrip(" \t")
+            j, fenced = i + 1, False
+            while j < len(lines):
+                if FENCE_RE.match(lines[j]):
+                    fenced = not fenced
+                elif not fenced:
+                    if lines[j].startswith("## "):
+                        break
+                    if ADR_STRAY_CORRECTED_RE.match(lines[j]):
+                        self.stray.append(lines[j].strip())
+                j += 1
+            body = "\n".join(lines[i + 1 : j]).strip()
+            if heading == DECISION_HEADING and self.decision is None:
+                self.decision = body
+            else:
+                rest.append(heading + "\n" + body + "\n")
+            i = j
+        self.rest = "".join(rest)  # every other section, heading and body, in order
+
+    def same_but_number(self, other):
+        """Whether other is this ADR with nothing changed but the number in its title."""
+        return (ADR_TITLE_RE.sub("# ", self.title) == ADR_TITLE_RE.sub("# ", other.title)
+                and self.statuses == other.statuses and self.corrected == other.corrected
+                and self.fields == other.fields and self.decision == other.decision and self.rest == other.rest)
+
+
+def _drop_targets(line):
+    """Empty the target of every link of a line. Inline code is covered while the links are looked for: what looks
+    like a link inside it is none, and a link whose words are inline code is one."""
+    covered = CODE_RE.sub(lambda m: "\0" * len(m.group(0)), line)
+    targets = [m.span(1) for m in LINK_RE.finditer(covered)]
+    if not targets:
+        targets = [m.span(1) for m in REF_DEF_RE.finditer(covered)]
+    for start, end in reversed(targets):
+        line = line[:start] + line[end:]
+    return line
+
+
+def unlinked(text):
+    """An ADR's text as the history half compares it: the target of every link dropped, so that repointing a
+    link is no change. A link is what the links check takes for one (outside a fenced block and outside inline
+    code); anything else that looks like a target is the ADR's own words and is kept."""
+    lines = text.replace("\r\n", "\n").split("\n")
+    fenced = False
+    for i, line in enumerate(lines):
+        if FENCE_RE.match(line):
+            fenced = not fenced
+            continue
+        if not fenced:
+            lines[i] = _drop_targets(line)
+    return "\n".join(lines)
+
+
+def is_date(text):
+    try:
+        datetime.strptime(text, "%Y-%m-%d")
+    except ValueError:
+        return False
+    return True
+
+
+class GitError(Exception):
+    pass
 
 
 class Checker:
@@ -685,6 +820,250 @@ class Checker:
                 return
         self.find("changelog", CHANGELOG_FILE, "no `## [%s]` section for the version %s pins; a release ships with its changelog section" % (v, PLUGIN_MANIFEST))
 
+    # -----------------------------------------------------------------------
+    # decisions (work item 310, ported from brigade's internal/docscheck/decisions.go, work item 309)
+    #
+    # A decision is an ADR, one file under docs/decisions/ (ADR 0001). The gate holds two things about them. From
+    # the tree: every ADR's name, number, title line, Status and Decision section, and its place in the index's
+    # list. From git, where the tree is a repository: that an ADR which has LANDED keeps its text. Only its Status
+    # line changes, or a wrong fact is corrected under a dated Corrected entry in its header; the title, the other
+    # header lines and the Decision section never change, and an ADR is never removed or renamed.
+    #
+    # What has landed is the default branch as this tree has it: the merge base of HEAD and the remote's default
+    # branch, or HEAD itself where the repository has no such branch. Each ADR that commit holds is compared with
+    # the tree, and that is the whole of the second half. So an ADR that a branch added can be revised until it
+    # merges; an edit to a landed one is refused in the working tree, in a commit that is not on the default branch
+    # yet and in a pull request; and putting the landed text back always satisfies the gate. It does not look back
+    # at what the default branch already did. A tree with no `.git` has no history to read, and the half is skipped.
+    #
+    # Two things are not part of an ADR's text here: a link's target (when the page a link names moves, the link
+    # is repointed, so the links check stays satisfiable), and the number of an ADR whose number another landed
+    # ADR also carries (it is renumbered, which is the one rename there is).
+
+    def decisions(self):
+        index = self.docs.get(DECISIONS_INDEX)
+        if index is None:
+            self.find("decisions", DECISIONS_INDEX, "the decisions index is missing")
+            return
+        if not self.is_file(DECISIONS_TEMPLATE):
+            self.find("decisions", DECISIONS_TEMPLATE, "the ADR template is missing")
+        indexed = set()
+        listing = index.section(DECISIONS_LIST)
+        if listing is None:
+            self.find("decisions", DECISIONS_INDEX, "there is no `## %s` section to list the ADRs in" % DECISIONS_LIST)
+        else:
+            for l in index.body_links(listing.start, listing.end):
+                dest, _, ok = resolve(DECISIONS_INDEX, l.target)
+                if ok:
+                    indexed.add(dest)
+        try:
+            names = sorted(os.listdir(self.abs(DECISIONS_DIR)))
+        except OSError as e:
+            self.find("decisions", DECISIONS_DIR, str(e))
+            return
+        by_number, parsed, texts, rels = {}, {}, {}, []
+        for name in names:
+            rel = DECISIONS_DIR + "/" + name
+            if not name.endswith(".md") or not self.is_file(rel) or rel in (DECISIONS_INDEX, DECISIONS_TEMPLATE):
+                continue
+            m = ADR_NAME_RE.match(name)
+            if m is None or m.group(1) == "0000":
+                self.find("decisions", rel, "an ADR is named NNNN-short-title.md, the number from 0001 and the title in lowercase words joined by hyphens")
+                continue
+            num = m.group(1)
+            if num in by_number:
+                self.find("decisions", rel, "reuses the number %s of %s; give one of the two the next free number" % (num, by_number[num].rsplit("/", 1)[1]))
+            else:
+                by_number[num] = rel
+            try:
+                text = self.read(rel)
+            except (OSError, UnicodeDecodeError) as e:
+                self.find("decisions", rel, str(e))
+                continue
+            a = Adr(text)
+            parsed[rel], texts[rel] = a, text
+            rels.append(rel)
+            prefix = "# %s. " % num
+            if not a.title.startswith(prefix) or a.title[len(prefix) :].strip() == "":
+                self.find("decisions", rel, "the first line must be `# %s. ` and the decision's title" % num)
+            if a.decision is None:
+                self.find("decisions", rel, "there is no `%s` section" % DECISION_HEADING)
+            elif a.decision == "":
+                self.find("decisions", rel, "its `%s` section is empty, and it cannot be filled in once the ADR has landed" % DECISION_HEADING)
+            dates = [m.group(1) for m in map(ADR_DATE_RE.match, a.fields) if m]
+            if len(dates) != 1 or not is_date(dates[0]):
+                self.find("decisions", rel, "the header needs one `- **Date:** YYYY-MM-DD` line, and it cannot be added once the ADR has landed")
+            if sum(1 for field in a.fields if ADR_SUPERSEDES_RE.match(field)) != 1:
+                self.find("decisions", rel, "the header needs one `- **Supersedes:**` line (`none`, or the ADR), and it cannot be added once the ADR has landed")
+            if rel not in indexed:
+                self.find("decisions", DECISIONS_INDEX, "%s is not listed under `## %s`" % (name, DECISIONS_LIST))
+            for stray in a.stray:
+                self.find("decisions", rel, "a Corrected entry belongs in the header, after the Supersedes line: %r" % stray)
+            for entry in a.corrected:
+                m = ADR_CORRECTED_RE.match(entry)
+                if m is None:
+                    self.find("decisions", rel, "a correction's entry is `- **Corrected:** YYYY-MM-DD: <what was wrong, and what the ADR says now>`")
+                elif not is_date(m.group(1)):
+                    self.find("decisions", rel, "the Corrected entry's date %s is not a date" % m.group(1))
+        # The Status lines, once every number is known: a superseding ADR exists.
+        for rel in rels:
+            a = parsed[rel]
+            if len(a.statuses) != 1:
+                self.find("decisions", rel, "there must be one `- **Status:**` line in the header; there are %d" % len(a.statuses))
+                continue
+            m = ADR_STATUS_RE.match(a.statuses[0])
+            if m is None:
+                self.find("decisions", rel, "the Status is `Accepted`, `Accepted; superseded in part by NNNN` (every ADR that supersedes a part of it, as `NNNN and NNNN` or `NNNN, NNNN and NNNN`), `Superseded by NNNN` or `Rejected`, never Proposed: a decision that still waits is a work item tagged `decision`")
+                continue
+            # Group 1 is the list of a partial supersession, group 2 the one ADR of a whole one; at most one is there.
+            last = ""
+            for by in ADR_NUMBER_RE.findall(m.group(1) or m.group(2) or ""):
+                if by not in by_number:
+                    self.find("decisions", rel, "its Status names ADR %s, which is not in %s" % (by, DECISIONS_DIR))
+                if by <= last:
+                    self.find("decisions", rel, "its Status names ADR %s after ADR %s: name each ADR that supersedes a part once, the lowest number first" % (by, last))
+                last = by
+        self.sum.decisions = len(rels)
+        self.decisions_history(texts)
+
+    def decisions_history(self, texts):
+        """The half that reads git: every landed ADR keeps its text. texts is every ADR of the tree, by its path."""
+        if not os.path.lexists(self.abs(".git")):
+            return  # not a repository: no history to hold the ADRs against
+        unchecked = "so the rule that a landed ADR keeps its text was not checked"
+        try:
+            top = self.git("rev-parse", "--show-toplevel").strip()
+        except GitError as e:
+            self.find("decisions", DECISIONS_DIR, "git could not read this repository, %s: %s" % (unchecked, e))
+            return
+        try:
+            same = os.path.samefile(top, self.root)
+        except OSError:
+            same = os.path.normpath(top) == os.path.normpath(self.root)
+        if not same:
+            self.find("decisions", DECISIONS_DIR, "git reads %s as the repository of this tree, %s" % (top, unchecked))
+            return
+        try:
+            self.git("rev-parse", "--verify", "--quiet", "HEAD^{commit}")
+        except GitError:
+            return  # a repository with no commit yet
+        try:
+            base, branch = self.landed()
+            listing = self.git("ls-tree", "-r", "--name-only", "-z", base, "--", DECISIONS_DIR + "/")
+            landed = sorted(rel for rel in listing.split("\0")
+                            if rel.rsplit("/", 1)[0] == DECISIONS_DIR and rel != DECISIONS_TEMPLATE
+                            and ADR_NAME_RE.match(rel.rsplit("/", 1)[-1]))
+            was = self.git_blobs(base, landed)
+        except GitError as e:
+            self.find("decisions", DECISIONS_DIR, "%s: %s" % (unchecked, e))
+            return
+        numbers = {}
+        for rel in landed:
+            num = ADR_NAME_RE.match(rel.rsplit("/", 1)[1]).group(1)
+            numbers.setdefault(num, []).append(rel)
+        source = "its text on " + branch
+        for rel in landed:
+            before = Adr(unlinked(was[rel]))
+            if rel in texts:
+                self.held_against(rel, before, Adr(unlinked(texts[rel])), source)
+                continue
+            # Gone from the tree. The one rename there is: an ADR whose number another landed ADR also carries, and
+            # keeps, is given a number of its own, with nothing else changed.
+            num = ADR_NAME_RE.match(rel.rsplit("/", 1)[1]).group(1)
+            if any(other in texts for other in numbers[num]) and any(before.same_but_number(Adr(unlinked(text)))
+                                        for other, text in texts.items() if other not in landed):
+                continue
+            self.find("decisions", rel, "this ADR landed on %s and is gone from the tree; an ADR is superseded by a new one, never removed or renamed" % branch)
+
+    def landed(self):
+        """The commit the ADRs are held against and the branch it is on: the merge base of HEAD and the remote's
+        default branch, or HEAD where the repository has no remote branch named master or main. The remote named
+        origin is preferred, then any other. Where there is such a branch and none shares a commit with HEAD, as in
+        a shallow clone of another branch, HEAD would hold an ADR against itself: that is an error, not an answer."""
+        refs, apart = [], None
+        try:
+            head = self.git("symbolic-ref", "--quiet", "refs/remotes/origin/HEAD").strip()
+            if head:
+                refs.append(head)
+        except GitError:
+            pass
+        refs += ["refs/remotes/origin/master", "refs/remotes/origin/main"]
+        try:
+            refs += self.git("for-each-ref", "--format=%(refname)", "refs/remotes/*/master", "refs/remotes/*/main").split()
+        except GitError:
+            pass
+        for ref in refs:
+            try:
+                self.git("rev-parse", "--verify", "--quiet", ref + "^{commit}")
+            except GitError:
+                continue
+            name = ref[len("refs/remotes/") :] if ref.startswith("refs/remotes/") else ref
+            try:
+                base = self.git("merge-base", "HEAD", ref).strip()
+            except GitError:
+                base = ""
+            if base:
+                return base, name
+            apart = apart or name
+        if apart:
+            raise GitError("HEAD and %s share no commit in this clone; fetch the whole history" % apart)
+        return "HEAD", "HEAD"
+
+    def held_against(self, rel, was, now, source):
+        """Report what an ADR changed from the text of it that landed."""
+        if was.title != now.title:
+            self.find("decisions", rel, "its title changed from %s; an ADR keeps its title" % source)
+        if was.fields != now.fields:
+            self.find("decisions", rel, "a header line other than Status changed from %s; only the Status line changes, and a correction adds a Corrected entry" % source)
+        if was.decision != now.decision:
+            self.find("decisions", rel, "its Decision section changed from %s; a change of mind is a new ADR that supersedes this one" % source)
+        if now.corrected[: len(was.corrected)] != was.corrected:
+            self.find("decisions", rel, "a Corrected entry it had in %s was changed or removed; earlier corrections stay as they are" % source)
+            return
+        if was.rest != now.rest and len(now.corrected) == len(was.corrected):
+            self.find("decisions", rel, "its text changed from %s beyond the Status line; to correct a fact that was wrong, add `- **Corrected:** YYYY-MM-DD: <what was wrong, and what the ADR says now>` to its header" % source)
+
+    def git_blobs(self, base, rels):
+        """The files rels as the commit base has them, read in one git process (`cat-file --batch`), which prints
+        each as a header line, its bytes and a newline."""
+        out = {}
+        if not rels:
+            return out
+        raw = self.git("cat-file", "--batch", stdin="".join("%s:%s\n" % (base, rel) for rel in rels), text=False)
+        at = 0
+        for rel in rels:
+            end = raw.find(b"\n", at)
+            header = raw[at:end].decode("utf-8", "replace").split() if end >= 0 else []
+            if len(header) != 3 or header[1] != "blob" or not header[2].isdigit():
+                raise GitError("git cat-file: %s is %s" % (rel, " ".join(header) or "unanswered"))
+            size = int(header[2])
+            body = raw[end + 1 : end + 1 + size]
+            if len(body) != size:
+                raise GitError("git cat-file: %s is cut short" % rel)
+            out[rel] = body.decode("utf-8", "replace")
+            at = end + 1 + size + 1  # the bytes and the newline after them
+        return out
+
+    def git(self, *args, stdin=None, text=True):
+        """Run git in the tree and return its stdout: an argument array, no shell, a deadline that catches a hang,
+        an environment with no GIT_* variable of the caller's (one that names another repository would redirect
+        it), and only commands whose output no configuration of the user's changes (rev-parse, symbolic-ref,
+        for-each-ref, merge-base, ls-tree, cat-file)."""
+        git = shutil.which("git")
+        if git is None:
+            raise GitError("git is not on PATH")
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        env["GIT_OPTIONAL_LOCKS"] = "0"
+        try:
+            done = subprocess.run([git, "-C", self.root] + list(args), input=None if stdin is None else stdin.encode("utf-8"),
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, timeout=GIT_TIMEOUT, check=False)
+        except (OSError, subprocess.SubprocessError) as e:
+            raise GitError("git %s: %s" % (args[0], e))
+        if done.returncode != 0:
+            message = done.stderr.decode("utf-8", "replace").strip().split("\n", 1)[0]
+            raise GitError("git %s: exit %d: %s" % (args[0], done.returncode, message))
+        return done.stdout.decode("utf-8", "replace") if text else done.stdout
+
 
 def generate_make_targets(root):
     """The make-target reference page from the Makefile's `target: ## help` lines, in Makefile order, and the
@@ -723,6 +1102,7 @@ def run(root):
     c.options()
     c.make_targets()
     c.changelog()
+    c.decisions()
     c.findings.sort(key=lambda f: (f.check, f.path))
     return c.findings, c.sum
 

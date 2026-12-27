@@ -16,6 +16,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with: {fetch-depth: 0}            # docs-check holds each ADR against its text on master (ADR 0001); a pull request's one-commit clone has no master
       # What the IMAGE provides, printed: plugin-check.sh check 7 DIES without shellcheck when CI is set, and the
       # version matters because shellcheck releases disagree with each other (Brigade measured 0.9.0 and 0.11
       # reporting different codes for the same file). This step never gates; each tool's real gate is where it is

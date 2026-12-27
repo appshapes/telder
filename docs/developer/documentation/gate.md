@@ -6,6 +6,7 @@ make docs-generate     # rewrite docs/developer/reference/make-targets.md from t
 ```
 
 The gate is `scripts/ci/docscheck.py`, offline, nothing outside the repository and the standard library, a second.
+The one program it runs is `git`, to read the ADRs as the default branch has them for the `decisions` check.
 `tests/test_docscheck.py` runs it inside `make test` against the repository and against a copy of the tree with
 each violation planted, so the gate is proven able to fail; `make push` therefore runs it before every commit,
 CI's `fast` job runs it as a step, `scripts/release-prep.sh` runs it as a precondition, and `release.yml` runs it
@@ -23,6 +24,7 @@ as a guard before publishing.
 | `options` | a `userConfig` key of `plugin/.claude-plugin/plugin.json` is not in `docs/user/configure/options.md` or not in `plugin/README.md` |
 | `make` | `docs/developer/reference/make-targets.md` differs from what `make docs-generate` writes |
 | `changelog` | the manifest pins a version (not `0.0.0`) with no `## [<version>]` section in `CHANGELOG.md` |
+| `decisions` | an ADR under `docs/decisions/` is not named `NNNN-short-title.md`, reuses a number, does not start `# NNNN. `, has no valid Status (Proposed is not one), no Date or no Supersedes line, or no `## Decision` section or an empty one, names a superseding ADR that does not exist or the ADRs that supersede a part out of order, is not listed under "The decisions" in `docs/decisions/README.md`, or carries a misplaced or misspelt Corrected entry; and, where the tree is a git repository, an ADR that has landed on the default branch differs from its text there beyond its Status line without a new Corrected entry, in its title, another header line or its Decision section, or is gone from the tree (a link's target may change; one of two ADRs that landed under one number may be renumbered; an ADR a branch added may be revised until it merges) |
 
 External links are never checked: a site going down is not a bug in this repository. Markdown inside fenced code
 blocks and inline code is ignored. An anchor matches a heading by GitHub's slug rule, and by letters and digits

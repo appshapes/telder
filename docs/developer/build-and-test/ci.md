@@ -10,6 +10,10 @@ shellcheck, `python3`, `node` and `gh` into the job summary. It never gates; its
 releases disagree with each other, and the version it prints is the one pinned in the agent's
 [Gates](../../agent/repository/gates.md) rule file.
 
+The `fast` job checks out the whole history (`fetch-depth: 0`), because `make docs-check` holds each ADR against its
+text on `master` and a pull request's one-commit clone has no `master`. The others keep the default, one commit:
+`macos` runs the tests, which make repositories of their own, and a release's tag is on a commit `master` has.
+
 What the workflows share, ported from Brigade: every job sets `timeout-minutes`, because GitHub's default is
 360 and a hung job would burn six hours; no constant-false `if:` anywhere, so a green conclusion means every step
 passed; `release.yml` queues a duplicate delivery of a tag push behind the first run and does nothing when the

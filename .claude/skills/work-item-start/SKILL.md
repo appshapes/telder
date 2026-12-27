@@ -100,7 +100,8 @@ check).
    fail once on purpose, a page by reading it where it lands in the tree. A green build alone proves nothing.
    Note how each criterion was checked, for the landing comment.
 5. **Get the agent review** before anything reaches origin (the `code-review` skill on the working tree), fix what it
-   finds, then commit and push with the `commit` skill and the work item's number (`make push`: pull, test,
+   finds (tell it that a change which needs an ADR by the conventions rule file, "Decisions", and has none is a
+   blocker), then commit and push with the `commit` skill and the work item's number (`make push`: pull, test,
    plugin-check, stage, commit, push; a conflict in its pull is the commit skill's to resolve in place, never handed
    back). Watch `ci.yml` on the pushed commit (`gh run list --commit <sha>`, then `gh run watch <run id>`) until both
    jobs, `fast` and `macos`, are green; a red job is part of the work item until it is fixed. **Deployed to

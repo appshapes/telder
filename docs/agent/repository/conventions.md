@@ -57,6 +57,26 @@
   board is a folder on every teammate's machine. Numbers in commits and records before 2026-11-13 are cards of
   the AppShapes Trello board, which holds no open card; they are history, and the same number on the board can
   be another piece of work.
+- **Decisions** (ADR 0001; the file's own rules are in [documentation.md](documentation.md)). An ADR is required
+  for a change to an invariant in [invariants.md](invariants.md), to what the listing says leaves the user's
+  machine (`plugin/README.md`, "What leaves your machine, and where it goes"), and to an option's default, which
+  changes for every user; it is encouraged for anything a newcomer would ask "why" about. A decision that waits
+  on someone (the owner's own hand, another session, evidence not yet measured) is not a file: it is a work item
+  tagged `decision` beside `telder`, with the question, the options and the evidence in the ADR template's
+  sections and the ruling as a decision on it; the owner's ruling is asked for with
+  `brigade decision --to <the owner's roster label> --card <work item>`, the question on stdin, which writes it on
+  the work item too; an answer that the owner gives on the board closes the ask; when it came another way, the
+  asking session, or another session of the member who asked, closes it with
+  `brigade decision --close <the ask's id> --given-by <the owner's roster label>`, the owner's words on stdin,
+  which writes the answer on the work item (a session of another member that receives the answer tells the asker).
+  A ruling that nobody asked for that way is written down with
+  `brigade decision record <work item> --given-by <label>`, a `question:` line and an `answer:` line on stdin, the
+  answer in the words it was given in. Once it is ruled, the ADR lands with the change it explains, its References
+  name the work item, and the work item's landing comment names the ADR. A decision a session makes on its own
+  inside a work item needs no work item of its own: its ADR lands in that work item's change. The decisions made
+  before ADR 0001 stay in the records where they were written (no backfill). A decision is written once: the
+  build record and the dated record pages hold the measurements and the account of the work, and from ADR 0001
+  on a record and a rule file name the ADR by its number instead of retelling its reasons.
 - **Skills of this repository** live in `.claude/skills/`: [`commit`](../../../.claude/skills/commit/SKILL.md) and
   [`work-item-start`](../../../.claude/skills/work-item-start/SKILL.md). Each is linked here, and `make docs-check`
   fails on one that is not and on a link to one that is gone. The plugin's own skills (`plugin/skills/`) are the
