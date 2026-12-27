@@ -3,24 +3,69 @@
 - **Branch and history.** Work on `master`. Merges only: never `git rebase`, never `git pull --rebase`, never a
   force-push of pushed history. Integrate with `git pull --no-edit`.
 - **A merge conflict is the session's to resolve, in place** (the owner's global rule, made this repository's on
-  2026-11-13, work item 297). A pull conflicts when origin and local commits it has not seen change the same lines.
+  2026-11-13, work item 297; its stash steps corrected by work item 299). A pull conflicts when origin and local
+  commits it has not seen change the same lines; `make push` then stops at its pull, with a merge in progress.
   1. Read what each side meant (`git log --merge -p`, and the work items its commits name), keep both, and leave
      no marker; fix as well what the merged tree breaks beyond the markers (a file that merged cleanly but fails
      combined).
-  2. Stage the files the resolution touched, and none of the work's own uncommitted changes, then run the gates on
-     the merged tree (`make test plugin-check`, and `make lint` for a shell file) until they pass.
+  2. Stage the files the resolution touched, and none of the work's own uncommitted changes (where a fix belongs
+     in a file that also holds the work's changes, stage the fix's lines alone, `git add -p`), then run the gates
+     (`make test plugin-check`, and `make lint` for a shell file) until they pass. They run on the working tree,
+     the merge with the work's uncommitted changes: a failure that comes from the unfinished work is the work's to
+     fix, not the merge's.
   3. Conclude the merge with a commit that names every file that conflicted and how it was resolved:
-     `git commit -m "<work item>: Merge origin/master: <file>: <how>; <file>: <how>"`.
+     `git commit -m "<work item>: Merge origin/master: <file>: <how>; <file>: <how>"`. No pull works until it is
+     concluded.
   4. Push: `make push message="…"` when the work itself is still uncommitted, otherwise `make pull` then
-     `git push`. If origin moved again, its new conflict is resolved the same way.
+     `git push` (on a clean tree `make push` stops at the commit, with nothing to commit). If origin moved again,
+     its new conflict is resolved the same way.
 
-  When the pull refuses because an uncommitted change would be overwritten, no merge has started: `git stash`,
-  `make pull`, `git stash pop`; resolve the markers the pop leaves as in step 1, clear the unmerged state with
-  `git reset -q`, `git stash drop`, and run `make push` again with a message that also names each file that
-  conflicted and how. Never `git merge --abort` to escape a conflict, never a rebase or a force-push to resolve
-  one. When what one side meant cannot be told from the code, its
-  commits and its work item, ask the user at once and leave the merge in progress, never aborted: until it is
-  concluded, no other session in the checkout can pull.
+  When the pull refuses with `Your local changes to the following files would be overwritten by merge`, no merge has
+  started. Other sessions may share the checkout and its one list of stashes:
+  1. Stash the files the refusal names and no others, under a message that is this session's alone:
+     `git stash push -m "<work item>: <session>: before the pull" -- <files>`. Where a named file also holds another
+     session's edits, settle it with that session first.
+  2. `make pull`. If that pull conflicts, resolve it by steps 1 to 3 above before going on: no stash can be popped
+     into a merge. A gate that fails there only because part of the work is in the stash is no reason to wait and
+     nothing to mend: conclude the merge and pop, and `make push` runs the gates on the whole.
+  3. Pop that stash: find it by its message in `git stash list` and name it, `git stash pop stash@{n}`. A stash that
+     another session makes moves the numbers, so read the list again right before each command that names one.
+  4. Go by what the pop printed:
+     - `Dropped`: nothing is left to resolve, reset or drop. Run `make push`.
+     - `CONFLICT` and `The stash entry is kept`: it left markers, `Updated upstream` for origin's side and
+       `Stashed changes` for the work. Read the two sides with `git stash show -p stash@{n}` and
+       `git log -p 'stash@{n}^..HEAD' -- <file>` (`git log --merge` fails here, no merge being in progress), keep
+       both, clear the unmerged state of the files that conflicted with `git reset -q -- <files>`, drop that one stash
+       with `git stash drop stash@{n}`, and run `make push` with a message that also names each of them and how. A
+       file that one side deleted has no markers (`CONFLICT (modify/delete)`): tell from the two sides whether it
+       stays, and keep it or delete it.
+     - `would be overwritten by merge` and `The stash entry is kept`: a file was edited again since the stash, and
+       nothing was applied. Do not reset, drop or push: the stash is the only copy of the work. Settle that edit with
+       whoever made it, then pop again.
+
+  Never drop a stash after a pop that dropped its own, and never one whose message is not this session's: it is
+  someone's parked work.
+
+  Two kinds of file a refusal can name are not for the stash. Another session's is that session's to settle; for the
+  work's own:
+  - An untracked file (the refusal says so), which origin has added too: move it to
+    `.ignored/<work item>/<its path>`, where `make push` does not stage it, run `make pull`, and carry what it held
+    into origin's file by hand.
+  - A file the work deleted with `git rm` or renamed with `git mv` (of a rename, the refusal may name either path). Do
+    this before any stash, because a stash records the rename as well:
+    1. If the work has written a new file at the old path, move that one to `.ignored/<work item>/<its path>`. The
+       next step overwrites it without a word, and there is no other copy.
+    2. Put the old path back: `git reset -q -- <the paths>`, then `git restore -- <old path>`.
+    3. Stash the other files the refusal names, if any, by step 1 above, and run `make pull`.
+    4. Carry what origin changed in the old path (`git log -p ORIG_HEAD..HEAD -- <old path>`) by hand into the file
+       that holds that text now.
+    5. Delete the old path again, or put the new file back there. Then pop the stash, if there is one, by step 3
+       above.
+
+  Never `git merge --abort` to escape a conflict, though `git status` offers it, never a rebase or a force-push to
+  resolve one. When what one side meant cannot be told from the code, its commits and its work item, ask the
+  user at once and leave the merge in progress, never aborted: until it is concluded, no other session in the
+  checkout can pull.
 - **Commit messages** are `<work item>: <Imperative summary>`, the number being the Brigade Board work item the
   work belongs to. Commit and push through `make push message="<work item>: …"` (pull, test, plugin-check, stage
   every working-tree change, commit, push) or the `/commit <work item>` skill, which is a port of it and runs it

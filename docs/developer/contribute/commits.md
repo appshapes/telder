@@ -10,24 +10,14 @@ make push message="127: Redesign the documentation around three personas"
 and `plugin-check`, stages **every** working-tree change (`git add --verbose :/ .`) and commits; `make push`
 adds the push. In a shared checkout, check `git status` first: another session's edits are staged too.
 
-**A merge conflict** in the pull is resolved in place, never escaped with `git merge --abort`, a rebase or a
-force-push. Keep what both sides meant (`git log --merge -p` shows the commits on each side), stage the files the
-resolution touched but not your own uncommitted work, run the gates on the merged tree, and conclude the merge with
-a commit that names each file and how it was resolved; then push:
-
-```sh
-git add Makefile docs/developer/README.md
-make test plugin-check
-git commit -m "297: Merge origin/master: Makefile: kept both targets; docs/developer/README.md: both rows"
-make pull && git push       # or make push message="...", when your work is still uncommitted
-```
-
-When the pull refuses because an uncommitted change would be overwritten, no merge has started: `git stash`,
-`make pull`, `git stash pop`, resolve the markers the pop leaves, `git reset -q`, `git stash drop`, and `make push`
-again, its message naming what conflicted. When what a side meant cannot be told from the code, its commits and its
-work item, ask whoever wrote it, and leave the merge in progress meanwhile. The agent's rule is
-[Conventions](../../agent/repository/conventions.md); a Claude Code session follows it on its own and asks you only
-in that last case.
+**A merge conflict** is resolved where it happens, by whoever hit it: keep what both sides meant, run the gates, and
+say in the merge's commit message which files conflicted and how each was resolved. Never `git merge --abort` to
+escape one, never a rebase or a force-push to resolve one. When what a side meant cannot be told from the code, its
+commits and its work item, ask whoever wrote it, and leave the merge in progress meanwhile. The steps, for a pull
+that conflicts and for one that refuses because local changes would be overwritten, are in one place, the rule file:
+[Conventions](../../agent/repository/conventions.md). Follow its stash steps to the letter: a `git stash drop` too
+many drops somebody's parked work, with no error. A Claude Code session follows the rule on its own and asks you
+only when it cannot tell what a side meant.
 
 - **The message** is `<work item>: <Imperative summary>`, the number being the Brigade Board work item the work
   belongs to ([Take a work item](work-items.md)). `/commit <work item>` in Claude Code writes the message from the
