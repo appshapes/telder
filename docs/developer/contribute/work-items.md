@@ -37,13 +37,27 @@ repository it replaces the Brigade plugin's `/brigade:work-item-start`, which kn
 
 **When a work item is finished.** Its done criteria are met and shipped (released, or on `master` with CI green
 when no release carries it; a research or decision work item when its answer is on it) and nothing on it is open.
-Then it gets a comment saying what shipped (the commits, the version and the release run) and that the release
-`<version>` or the next one carries it, or that nothing ships, and it moves to Done, without being asked. Done is
-not closed: the next release closes it
-([Write the release on the board](../release/cut-a-release.md#write-the-release-on-the-board)). When something is
-still open, the comment says
-what and whose, and it stays in Doing. Never put a secret, a credential, a recipient's address or a customer's
-name on a work item: the board is on every member's machine.
+Then it gets a comment saying what shipped (the commits, the version and the release run) and which release carries
+it, by its version on the board, or that nothing ships. It moves to Done, without being asked, and goes into that
+release:
+
+```sh
+git tag --contains <commit> --sort=v:refname     # the first is the release that has it; none: the one to come
+brigade release Telder                           # the release to come is the one with `no` under OUT
+brigade work-item release <n> Telder <version>   # into the release to come
+brigade release carried Telder <version> <n>     # or into one that is out: it leaves the lists at once; tell the owner
+```
+
+`<commit>` is the work item's last one that changes something under `plugin/`. A work item with none goes into no
+release, and a session puts no unfinished one into any. A work item that cut a release goes into it when that is written on
+the board, after the rename. When the board has no release to come, or the one to come has its tag already and the
+commit is not in it, add the next patch (`brigade release add Telder <next>`) and put the work item there. A work item that also
+waits on another repository's release goes into that one too, and leaves the lists when both are out.
+
+Done is not closed: the next release closes it
+([Write the release on the board](../release/cut-a-release.md#write-the-release-on-the-board)). When something is still
+open, the comment says what and whose, and it stays in Doing. Never put a secret, a credential, a recipient's address
+or a customer's name on a work item: the board is on every member's machine.
 
 **Before 2026-11-13** the numbers in commits and records were cards of the AppShapes Trello board. That history
 stays as it is; no card is open there, and a number of that time can name another work item on the board.
@@ -64,8 +78,8 @@ By hand, the same cycle:
 4.  /commit 272                       commit and push to master; watch ci.yml
 5.  make release version=<v> work_item=272   when the change is under plugin/
 6.  remove the work item's scratch    when every criterion is met and shipped, and nothing on it is open
-7.  comment, move to Done             what shipped, in which release, and what of the scratch was kept
-8.  write the release on the board    after a release: publish it there, and close what it finished
+7.  comment, move to Done             what shipped and what of the scratch was kept; then put it into its release
+8.  write the release on the board    after a release: publish it there, add the next, close what it finished
 ```
 
 Step 3 runs in your own terminal, because a Claude Code session cannot start another one inside itself with a

@@ -97,9 +97,9 @@
   work item, not the plugin's `/brigade:work-item-start`, which knows none of these gates. A work item is
   finished when its done criteria are met and shipped (released, or on `master` with CI green when no release
   carries it; a research or decision work item when its answer is on it) and nothing on it is open. Then comment
-  on it with what shipped, say in it that the release `<version>` carries the work, that the next release does, or
-  that nothing ships, and move it to Done without being asked. Done is not closed: a release closes it (the bullet
-  on that below).
+  on it with what shipped, say in it which release carries the work, by its version on the board, or that nothing ships,
+  move it to Done without being asked, and put it into that release (the bullet on the board's releases below). Done is
+  not closed: a release closes it (the bullet after that one).
   A comment carries no `Session stamp:` line, because the board records the member and the session. When
   something is still open, say what it is and leave it in Doing; never report a work item as done without having
   moved it. Never put a secret, a credential, a recipient's address or a customer's name on a work item: the
@@ -118,17 +118,33 @@
   keeps what nobody has answered. When the owner has answered, a session writes that answer down as the owner's, with
   the command that the board's question names. A change to what the plugin does that a requirement's words no longer
   fit is said when the scope is agreed, and the requirement changes only at the owner's word.
+- **The board's releases are kept ahead** (the owner's word of 2026-12-27, work item 696, ADR 0005): the release to come
+  stands on the board before it is cut, with the landed work that waits for it.
+  - **A cut** publishes its release on the board (`brigade release publish Telder <version>`) and then adds the next one
+    as one to come (`brigade release add Telder <next>`), under the next patch number. A cut that takes another number
+    first renames the one to come (`brigade release rename Telder <its number> <version>`) and adds no second one.
+  - **A landing** puts its work item into the release that carries it, which the landing comment also names. That is the
+    first release whose tag has the last of its commits that changes what the plugin ships, anything under `plugin/`; a
+    later commit that only writes records or pages does not move it. Once the work item is in Done,
+    `brigade work-item release <number> Telder <version>` puts it into the release to come. When the release that
+    carries it is out already, `brigade release carried Telder <version> <number>` does, the work item leaves the lists
+    at once, and whoever lands it tells the owner.
+  - **A work item that also waits on another repository's release** goes into that one as well, and leaves the lists when
+    both are out.
+  - **Into none** goes a work item none of whose commits changes what the plugin ships. A session puts no unfinished one
+    into a release either, whichever of its commits a release has. What the owner planned for a release stays there, and
+    when a cut finds it unfinished, the owner is asked where it goes.
 - **A release is written on the board, and closes the finished work** (the owner's rulings of 2026-12-27 on work item
-  645, ADR 0002). A work item stays open in Done until a release of Telder. Whoever cut the release then writes it on
-  the board. The Done work whose landing comment says that this release or the next one carries it, and whose commits
-  are in the release's tag, leaves the lists with it, the release's own work item among it. The Done work whose
+  645, ADR 0002, in part replaced by ADR 0005). A work item stays open in Done until a release of Telder. Whoever cut
+  the release then writes it on the board. The Done work that is in the release there, and whose commits are in its
+  tag, leaves the lists with it, the release's own work item among it. The Done work whose
   landing comment says that nothing ships is closed. One that also carries another repository's tag, while part of its
   work waits on that repository's release, stays. A roadmap item of the project with nothing left on the lists is
   closed last, once every work item under it is closed or went out with a release. That rests on every part of a goal
   having a work item under its roadmap item: a session that sees a part with none says so to the owner, and leaves the
   roadmap item open until the owner has answered. `make release` prints the step at its end and runs none of it; the
   commands and their order are in [Cut a release](../../developer/release/cut-a-release.md), "Write the release on the
-  board". Outside a release, closing is the owner's word.
+  board". Outside a release, closing is the owner's word, but for the landing into a release that is out, above.
 - **Decisions** (ADR 0001; the file's own rules are in [documentation.md](documentation.md)). An ADR is required
   for a change to an invariant in [invariants.md](invariants.md), to what the listing says leaves the user's
   machine (`plugin/README.md`, "What leaves your machine, and where it goes"), and to an option's default, which

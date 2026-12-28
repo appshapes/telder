@@ -15,8 +15,7 @@
 #   3  commit              make push message="<work item>: Release <v>"
 #   4  tag                 git tag -a v<v> && git push origin v<v>  ->  release.yml publishes the GitHub release
 #   5  the board           printed, never run: whoever cut the release writes it on the Brigade Board, which closes the
-#                          finished work (ADR 0002). Which work a release carries is read from landing comments, and
-#                          this script needs no `brigade`
+#                          finished work, and adds the next one there (ADR 0002 and 0005). This script needs no `brigade`
 #
 # A PUBLISHED tag is never rewritten: bump the patch version instead. A tag that release.yml refused (version
 # mismatch) is deleted with `git tag -d v<v> && git push --delete origin v<v>` before the next attempt.
@@ -28,10 +27,13 @@ say() { printf 'release-prep: %s\n' "$1"; }
 board_step() {
   say "  5. by hand, once release.yml is green and work item $work_item is in Done, write the release on the board"
   say "     (docs/developer/release/cut-a-release.md#write-the-release-on-the-board), one command at a time:"
-  say "       brigade release add Telder $v                    (unless 'brigade release Telder' has it)"
+  say "       brigade release Telder                              (the release to come has 'no' under OUT)"
+  say "       brigade release rename Telder <its number> $v    (first of all, when it has another number)"
   say "       brigade work-item list --list done --tag telder"
-  say "       brigade work-item release <n> Telder $v          (each one whose work is in the tag v$v, $work_item too)"
+  say "       brigade work-item release <n> Telder $v          (each one whose work v$v is the first tag to have, $work_item too;"
+  say "                                                            the page says where any other goes)"
   say "       brigade release publish Telder $v"
+  say "       brigade release add Telder $next                    (the next one, as one to come)"
   say "       brigade work-item close <n> done                    (each one whose landing comment says nothing ships)"
   say "       brigade roadmap --project Telder"
   say "       brigade work-item close <roadmap item> done         (each one to settle, when all work under it is closed or out"
@@ -63,6 +65,8 @@ if [ -n "$work_item" ] && [ -n "$card" ] && [ "$work_item" != "$card" ]; then
   die "work_item=$work_item and card=$card disagree: pass one number"
 fi
 work_item=${work_item:-$card}
+# The number the next release is entered under on the board: the next patch (ADR 0005).
+next=$(printf '%s\n' "$v" | awk -F. '{ print $1 "." $2 "." $3 + 1 }')
 case $work_item in
   '')        die "usage: make release version=X.Y.Z work_item=<n>: the number of the Brigade Board work item the release belongs to" ;;
   *[!0-9]*)  die "work_item must be a work item's number (got '$work_item')" ;;

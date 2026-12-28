@@ -153,16 +153,21 @@ check).
      another form: the files stay.
 7. **Land it on the work item**: the landing comment first, `brigade work-item comment <number>` with the text on
    stdin, saying where the work landed (the commits, and the version, tag and release run when there is one),
-   that the release `<version>` carries the work, that the next release does, or that nothing ships (a release reads
-   this to know what it carries and what to close),
+   which release carries the work, by its version on the board, or that nothing ships (a release reads this to know what
+   to close),
    what changed, every existing file touched and why, how each done criterion was checked, what of the scratch
    was kept and why, and what is still open and who owns it. A comment holds at most 4,000 characters
    (`too_long`): say it in fewer words, and leave the long account to the hand-off or a record page under
    `.context/plans/`, which the comment can name. No secrets, no addresses, no local paths, and no
    `Session stamp:` line: the board records the member and the session of every comment itself. Then
-   `brigade work-item move <number> done`. Do not close it: a release does (the conventions rule file, "A release is
-   written on the board"). When this work item cut one, write it on the board now, by "Write the release on the board"
-   in `docs/developer/release/cut-a-release.md`. A question that a `brigade` command prints about a requirement
+   `brigade work-item move <number> done`, and then put it into the release that carries it (the conventions rule file,
+   "The board's releases are kept ahead"; the commands are in `docs/developer/contribute/work-items.md`, "When a work
+   item is finished"): the one to come, or one that is out already, with which it leaves the lists at once, and the
+   report tells the owner so. A work item none of whose commits changes what the plugin ships goes into none. When this
+   work item cut a release, write that on the board now instead, by "Write the release on the board" in
+   `docs/developer/release/cut-a-release.md`, which puts this work item into it and adds the next one. Do not close the
+   work item: a release does (the same rule file, "A release is written on the board").
+   A question that a `brigade` command prints about a requirement
    goes to the owner as it stands, and holds nothing up ("The project Telder" in the same rule file). So does the
    question whether a roadmap item has ended, except while a release is written on the board: that section says when
    the release closes one.

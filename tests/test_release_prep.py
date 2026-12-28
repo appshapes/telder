@@ -1,7 +1,8 @@
 """The release script, run to its end where it can reach nothing: a small repository whose only origin is a bare one in
 the same temporary directory, and a `make` that stands in for the gates and the push chain. It proves that a release
-needs no `brigade` on PATH, that the board's step is printed last and never run (work item 645, ADR 0002), and that a
-changelog section opens with who must act and is no release without an entry beside those lines (work item 653)."""
+needs no `brigade` on PATH, that the board's step is printed last and never run (work item 645, ADR 0002) and adds the
+next release (work item 696, ADR 0005), and that a changelog section opens with who must act and is no release without an
+entry beside those lines (work item 653)."""
 import os
 import shutil
 import subprocess
@@ -25,8 +26,9 @@ ASKS = "**Who must act**\n\n- **User:** with `model` set, set it again\n  after 
 ENTRY = "### Fixed\n\n- **A thing.** It is fixed.\n\n"
 BEFORE = "## [0.7.0] — 2026-10-22\n\n- Another.\n"
 CHANGELOG = "# Changelog\n\n## [Unreleased]\n\n" + ASKS + ENTRY + BEFORE
-BOARD = ("brigade release add Telder 0.7.1", "brigade work-item list --list done --tag telder",
-         "brigade work-item release <n> Telder 0.7.1", "brigade release publish Telder 0.7.1", "brigade work-item close <n> done",
+BOARD = ("brigade release rename Telder <its number> 0.7.1", "brigade work-item list --list done --tag telder",
+         "brigade work-item release <n> Telder 0.7.1", "brigade release publish Telder 0.7.1", "brigade release add Telder 0.7.2",
+         "brigade work-item close <n> done",
          "brigade roadmap --project Telder", "brigade work-item close <roadmap item> done")
 
 
@@ -64,8 +66,8 @@ class ReleasePrep(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout)
         return done.stdout.strip()
 
-    def release(self, **env):
-        return subprocess.run(["sh", SCRIPT, "0.7.1"], cwd=self.tree, env={**self.env, "work_item": "642", **env},
+    def release(self, version="0.7.1", **env):
+        return subprocess.run(["sh", SCRIPT, version], cwd=self.tree, env={**self.env, "work_item": "642", **env},
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 
     def changelog(self):
@@ -105,6 +107,15 @@ class ReleasePrep(unittest.TestCase):
         self.holds_the_board_step(done.stdout)
         self.assertEqual(self.git("tag", "-l"), "")
         self.assertEqual(self.git("ls-remote", "--tags", self.origin), "")
+
+    def test_the_next_release_is_the_next_patch(self):
+        for version, after in (("0.7.9", "0.7.10"), ("0.8.0", "0.8.1"), ("1.0.0", "1.0.1")):
+            with self.subTest(version=version):
+                done = self.release(version, DRY_RUN="1")
+                self.assertEqual(done.returncode, 0, done.stdout)
+                self.assertIn("brigade release add Telder %s " % after, done.stdout)
+                self.assertNotIn("brigade release add Telder %s " % version, done.stdout)
+                self.git("checkout", "-q", ".")
 
     def test_the_section_keeps_its_who_must_act_and_the_next_one_opens_with_nothing(self):
         done = self.release()

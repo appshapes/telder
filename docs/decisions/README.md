@@ -12,6 +12,7 @@ agent follows are in [documentation.md](../agent/repository/documentation.md) an
 - [0002. Close finished work with a release, and write the release on the board](0002-close-finished-work-with-a-release.md)
 - [0003. Declare no allowed-tools on the /tldr skill](0003-declare-no-allowed-tools-on-the-tldr-skill.md)
 - [0004. Start the hook through python3, from a file that ends in .py](0004-start-the-hook-through-python3.md)
+- [0005. Keep the next release on the board, and put landed work into it](0005-keep-the-next-release-on-the-board.md)
 
 ## Record a decision
 
