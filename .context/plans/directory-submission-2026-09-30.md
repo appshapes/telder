@@ -27,7 +27,12 @@ sections below are the record of 2026-09-30 to 2026-10-22; where they differ, th
 | allowed-tools entries beyond plain Read/Grep/Glob/LS accepted only from Verified organizations | Verified |
 | Pre-approves broad shell access in allowed-tools (`skills/tldr/SKILL.md`) | the line is removed (ADR 0003, which has every form that was tried) |
 
-- **Verified was asked for** the same day: `appshapes.com` proven by a TXT record at the domain, which has to stay; legal
+- **0.7.2 is refused for the first three only** (`4699bb7`, read by the scheduled check on 2026-12-28 at about 00:13 UTC).
+  The Versions tab says "Failed" and "Blocked from going live by directory policy", the Review tab "Directory policy
+  refused this version", decided by an automatic check. The fourth finding is gone. The file finding now names `.py`
+  files, the script having its extension since ADR 0004. The live version is 0.4.2 (`573d266`), and the publish request
+  for 0.7.0 still waits for a reviewer.
+- **Verified was asked for** on 2026-12-27: `appshapes.com` proven by a TXT record at the domain, which has to stay; legal
   name AppShapes; case CASE-F2FDA784 under Help and appeals. A person at Anthropic decides.
 - **Two more findings show when a branch is validated**, on every branch: the script that the validator cannot follow,
   which "a Verified organization can also leave", and the name `appshapes`, which resembles the connector `shapes`.
